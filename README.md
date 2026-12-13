@@ -2,7 +2,15 @@
 
 An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, and context engineering. The goal is to understand and build a simulated humanoid incrementally, from a single controlled joint to bipedal locomotion.
 
-## Status
+## v0.1.0 · Cloud simulation
+
+Three consecutive launches completed 20 alternating steps each. Measured forward travel was 1.764–1.770 m in about 50.3 simulated seconds. The floating base moves continuously with IMU feedback. The evidence supports slow classical stepping with quasi-static characteristics. Dynamic walking and local graphical verification remain open.
+
+[Engineering report](docs/release.md) · [Rebuild and GUI commands](docs/handoff.md) · [Study guide with solutions](docs/study.md) · [Numeric evidence](evidence/43bce33/summary.txt)
+
+![Twenty steps in Fortress](docs/continuous.png)
+
+## Earlier milestones
 
 The [headless Gazebo Fortress control check](docs/lessons/humble-control.md) passed in Codex Cloud using the upstream cart demo. The custom [pitch joint](docs/lessons/acceptance.md), planar leg and 20-joint humanoid passed headless cloud tests including a slow step and catch-up.
 
@@ -16,7 +24,7 @@ The [cloud experiment](docs/gait-results.md) recorded ten alternating quasi-stat
 
 - Ubuntu 22.04 LTS
 - ROS 2 Humble Hawksbill
-- Gazebo Fortress (preferred initial pairing; verify compatibility of installed simulator and control packages)
+- Gazebo Fortress 6.18.0 in the verified development image
 - Python 3.10 and C++
 - URDF/Xacro, RViz 2, ros2_control
 - Git and Codex

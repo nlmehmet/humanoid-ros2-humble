@@ -15,3 +15,5 @@ Start with position control and use simulated timestamps for settling. Keep the 
 Use a quasi-static step with an explicit transfer over each stance foot. Keep full-body world pose checks separate from the analytical leg reconstruction.
 
 Use confirmed load transfer between steps. Keep standard pushes through 1.6 N s in CI and the 2.4 and 3.2 N s sweep as an explicit experiment. Preserve the original position-controlled regressions.
+
+Describe the 43bce33 result as slow continuous classical stepping. Keep the 1.6 N s routine envelope, fixed effort rig and baseline regression. Limit pressure estimates to diagnostics. Isolate repeated launches using Docker init, unique simulator partitions and explicit process-group shutdown.

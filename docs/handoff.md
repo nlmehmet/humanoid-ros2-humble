@@ -48,8 +48,8 @@ python3 scripts/replay.py reviewed-results transfers.csv
 To study existing evidence without ROS, use Python 3 with NumPy and Matplotlib (3.6+). The archive includes gzip CSV tables readable directly by NumPy.
 
 ```bash
-python3 scripts/replay.py evidence/ac166fe replayed.csv
-python3 scripts/plot.py evidence/ac166fe/continuous-1.csv.gz replayed.png
+python3 scripts/replay.py evidence/43bce33 replayed.csv
+python3 scripts/plot.py evidence/43bce33/continuous-1.csv.gz replayed.png
 ```
 
 ## Graphical review on the owner's computer
