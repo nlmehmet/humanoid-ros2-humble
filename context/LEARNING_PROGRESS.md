@@ -7,3 +7,5 @@ Next lesson: ROS 2 fundamentals, environment verification and a small publisher/
 2026-12-13 — Built the pitch rig and verified both directions plus zero hold. Lessons 01–03 cover the graph, rigid bodies and state feedback. Exercises remain available for the learner.
 
 2026-12-13 — [Planar leg](../docs/lessons/04-leg.md) passed the kinematics grid and four Gazebo waypoints.
+
+2026-12-13 — Lesson 05 verifies free standing, one feedback correction and a two-foot step sequence on a flat floor. See the measured results in docs/lessons/05-biped.md.

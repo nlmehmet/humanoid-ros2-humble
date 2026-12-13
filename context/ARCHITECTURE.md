@@ -5,3 +5,5 @@ Planned packages: humanoid_description (URDF/Xacro), humanoid_bringup (launch/co
 Motion node -> joint trajectory controller -> ros2_control -> compatible Gazebo control plugin -> simulated joints. Joint states and TF provide feedback. Architecture is provisional until validated.
 
 The first vertical slice lives in joint_lab. Its launch file loads Xacro, publishes the description, starts Fortress, creates the entity and spawns both controllers. scripts/measure.py uses the controller service and JointState timestamps.
+
+The leg mode adds a second pitch axis. The humanoid mode replaces the anchored rig with a floating torso and body_controller. A ros_gz_bridge stream provides model and relative link poses. scripts/walk.py composes them for world-frame checks.

@@ -11,3 +11,5 @@
 - If Codex Cloud cannot execute compatible ROS/Gazebo dependencies, investigate CI or supported containers and record the limitation. Never substitute a successful build or static check for a physics test.
 
 Start with position control and use simulated timestamps for settling. Keep the cart baseline and the original joint experiment independently reproducible.
+
+Use a quasi-static step with an explicit transfer over each stance foot. Keep full-body world pose checks separate from the analytical leg reconstruction.

@@ -1,24 +1,6 @@
 <robot name="swing" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="leg" default="false"/>
-  <xacro:macro name="body" params="name x y z m offset color">
-    <link name="${name}">
-      <visual>
-        <origin xyz="0 0 ${offset}"/>
-        <geometry><box size="${x} ${y} ${z}"/></geometry>
-        <material name="${name}_paint"><color rgba="${color}"/></material>
-      </visual>
-      <collision>
-        <origin xyz="0 0 ${offset}"/>
-        <geometry><box size="${x} ${y} ${z}"/></geometry>
-      </collision>
-      <inertial>
-        <origin xyz="0 0 ${offset}"/>
-        <mass value="${m}"/>
-        <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}"
-                 izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
-      </inertial>
-    </link>
-  </xacro:macro>
+  <xacro:include filename="body.xacro"/>
   <link name="world"/>
   <xacro:body name="base" x="0.16" y="0.12" z="0.06" m="1.0" offset="0" color="0.2 0.3 0.4 1"/>
   <joint name="anchor" type="fixed">
