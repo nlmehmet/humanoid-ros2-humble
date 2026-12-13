@@ -15,3 +15,5 @@ Cloud-first development; local computer reserved primarily for graphical simulat
 Cloud checks ran in an Ubuntu 22.04 Docker container on Debian 13. See the [installation and joint feedback results](../docs/lessons/humble-control.md). Record reproducible setup steps and sanitized test results. Do not publish hostnames, serial numbers, private paths or raw system reports.
 
 Use `ign gazebo -s` for Fortress server-only execution, and verify the actual installed command and world before running. No GPU or rendering support is assumed. Local visualization should use the same commit and configuration as cloud tests.
+
+The Dockerfile pins the verified OSRF digest and four control package builds. The archive must retain those builds. The cloud run reused image f9d2a2dedbd9. Run scripts/validate to repeat the joint check.

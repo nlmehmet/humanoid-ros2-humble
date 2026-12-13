@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")/.."
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_LOCALHOST_ONLY=1
+setsid ros2 launch joint_lab simulate.launch.py "$@" >simulation.log 2>&1 &
+pid=$!
+trap 'kill -TERM -- "-$pid" 2>/dev/null || true; tail -12 simulation.log' EXIT
+timeout 90 python3 scripts/measure.py

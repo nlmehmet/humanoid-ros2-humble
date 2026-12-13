@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")/.."
+tar cf - scripts src | docker run --network none --rm -i humanoid-ros2-humble:dev timeout 180 bash -ec '
+mkdir /lab
+cd /lab
+tar xf -
+scripts/build
+scripts/test'

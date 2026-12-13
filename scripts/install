@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")/.."
+docker build -t humanoid-ros2-humble:dev - < Dockerfile
