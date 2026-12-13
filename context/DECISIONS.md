@@ -6,3 +6,6 @@
 - Develop incrementally and favor low-resource simulation.
 - Public GitHub repository; sanitize all published content.
 - License and asset redistribution rights must be resolved before importing third-party code or assets.
+- Codex Cloud is the primary development environment. Use headless simulation where feasible and local Gazebo/RViz for graphical verification. The local computer being unavailable is not a reason to stop independent cloud work.
+- GitHub is the shared source of truth. Synchronize reviewed commits between cloud and local execution; preserve evidence of which environment and revision were tested.
+- If Codex Cloud cannot execute compatible ROS/Gazebo dependencies, investigate CI or supported containers and record the limitation. Never substitute a successful build or static check for a physics test.
