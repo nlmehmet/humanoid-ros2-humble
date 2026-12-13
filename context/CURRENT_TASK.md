@@ -6,6 +6,10 @@ The final simulator source 43bce33 passed six deterministic tests, three 20-step
 
 For a rebuild use scripts/install and scripts/validate from the tag. Do not advance to hardware or assume the pressure estimate can close a balance loop. A future research direction is independent force and moment validation.
 
+## Wrench validation branch
+
+Started `feature/humanoid-wrench-validation` from `2132c99`. On Debian Cloud, `python3 scripts/check_wrenches.py` passed four analytic cases. `scripts/replay.py` reproduced the `36ed6fb` and `43bce33` transfer tables. The [lesson](../docs/lessons/14-wrench-validation.md) records the reference loads and the remaining need for independently recorded simulator forces and moments.
+
 ## Historical development log
 
 36ed6fb in the retained Docker image passed scripts/test continuous in pilot 5. Measured 20 swings, 1.76944 m, 0.035184 m/s and 0.010263 rad RMS. Five deterministic geometry, sequencing and synchronization checks passed with the new test file. See docs/release-protocol.md for pilot failures and the transfer metric review. Next run scripts/campaign on fresh worlds, retain every result, interpret momentum and contact estimates, validate CI and prepare the study and release package. No claim of dynamic walking.

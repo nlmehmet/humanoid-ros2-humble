@@ -17,3 +17,5 @@ Release lab — Compare the transfer estimator in docs/release-protocol.md with 
 Release study — [13 Continuous stepping](../docs/lessons/13-continuous.md) derives the trajectory and force balance. The [workbook](../docs/study.md) links the earlier lessons to code and includes worked solutions. No learner completion or local GUI verification is implied.
 
 The release capstone can be checked against the measured 43/60 instantaneous bilateral transfers and 60/60 short-window transfers. See the release report for the limitations of pressure and support estimates. Owner study remains pending.
+
+Wrench validation — [14 Checking the ankle wrench](../docs/lessons/14-wrench-validation.md) compares the observer with an analytic load on a tilted accelerating foot and explains how load weighting and contact state affect the pressure centre.

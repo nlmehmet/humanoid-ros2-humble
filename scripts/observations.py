@@ -3,7 +3,6 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import numpy as np
-import xacro
 from scipy.spatial.transform import Rotation
 
 
@@ -16,6 +15,8 @@ def rotation(q):
 
 
 def mass_table(share):
+    import xacro
+
     xml = xacro.process_file(str(Path(share) / 'urdf/humanoid.urdf.xacro'))
     table = {}
     for link in ET.fromstring(xml.toxml()).findall('link'):
@@ -55,6 +56,14 @@ def margin(polygon, point):
                for (a, b), (c, d) in zip(polygon, polygon[1:] + polygon[:1]))
 
 
+def ground_wrench(wrench, axes, ankle, center, compensation):
+    """Return estimated world force and moment about the world origin."""
+    reaction = axes @ vector(wrench.force)
+    moment = (axes @ vector(wrench.torque) + np.cross(ankle, reaction)
+              + np.cross(center, compensation))
+    return reaction + compensation, moment
+
+
 def estimate(table, poses, contacts, wrenches, dynamics=None):
     root = poses['humanoid']
     origin = vector(root.translation)
@@ -78,15 +87,14 @@ def estimate(table, poses, contacts, wrenches, dynamics=None):
         for contact in contacts[side].contacts:
             points.extend((p.x, p.y) for p in contact.positions)
         # The baseline assumes static feet. The release observer adds m*a at the COM.
-        wrench = wrenches[side].wrench
-        reaction = axes @ vector(wrench.force)
-        weight = np.array([0., 0., mass * 9.81])
+        compensation = np.array([0., 0., mass * 9.81])
         if dynamics is not None:
-            weight += mass * dynamics.acceleration(side, center)
+            compensation += mass * dynamics.acceleration(side, center)
         if contacts[side].contacts:
-            forces.append(reaction + weight)
-            moment += (axes @ vector(wrench.torque) + np.cross(position, reaction)
-                       + np.cross(center, weight))
+            force, foot_moment = ground_wrench(wrenches[side].wrench, axes, position,
+                                              center, compensation)
+            forces.append(force)
+            moment += foot_moment
         else:
             forces.append(np.zeros(3))
     vertical = sum(f[2] for f in forces)
