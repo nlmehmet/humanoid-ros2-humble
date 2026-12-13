@@ -23,3 +23,7 @@ venv/
 *.mcap
 .DS_Store
 Thumbs.db
+
+# Generated sensor streams
+/gait.csv
+/push.csv

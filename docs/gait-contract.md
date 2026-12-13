@@ -1,0 +1,5 @@
+# Flat-floor acceptance contract, set before the first run
+
+Use the position interface and a free base. Alternate right and left ten times in one run. Plan 40 mm per landing beyond the stance foot, 35 mm lift and 80 mm weight transfers. Require each swing to start and finish in double contact, unload while the opposite foot supports the body, advance ≥25 mm and clear ≥20 mm. The thresholds exceed numerical jitter while leaving 15 mm for tracking. Require ≥0.30 m of torso progress (75% of nominal), maximum stance displacement ≤10 mm (one quarter step), maximum tilt ≤0.15 rad and minimum torso height 0.53 m as in the baseline. Require RMS joint reference error ≤0.08 rad, allowing 80 ms at 1 rad/s. Check static vertical load within 5% of model weight. Stop on missing observations. Log simulated time and retain failures.
+
+For upright push trials apply increasing horizontal loads in double support. Require a measurable reaction, no fall and return below 0.01 rad pitch within 2 simulated seconds of release. Stop escalating on loss of balance. The first campaign bounds this specific position-mode response.

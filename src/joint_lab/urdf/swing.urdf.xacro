@@ -1,5 +1,6 @@
 <robot name="swing" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="leg" default="false"/>
+  <xacro:arg name="effort" default="false"/>
   <xacro:include filename="body.xacro"/>
   <link name="world"/>
   <xacro:body name="base" x="0.16" y="0.12" z="0.06" m="1.0" offset="0" color="0.2 0.3 0.4 1"/>
@@ -28,9 +29,16 @@
   <ros2_control name="SwingSystem" type="system">
     <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
     <joint name="pitch">
+      <xacro:if value="$(arg effort)">
+        <command_interface name="effort">
+          <param name="min">-5</param><param name="max">5</param>
+        </command_interface>
+      </xacro:if>
+      <xacro:unless value="$(arg effort)">
       <command_interface name="position">
         <param name="min">-1</param><param name="max">1</param>
       </command_interface>
+      </xacro:unless>
       <state_interface name="position"><param name="initial_value">0</param></state_interface>
       <state_interface name="velocity"/>
     </joint>
@@ -47,7 +55,12 @@
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <xacro:unless value="$(arg leg)">
-        <parameters>$(find joint_lab)/config/control.yaml</parameters>
+        <xacro:if value="$(arg effort)">
+          <parameters>$(find joint_lab)/config/effort.yaml</parameters>
+        </xacro:if>
+        <xacro:unless value="$(arg effort)">
+          <parameters>$(find joint_lab)/config/control.yaml</parameters>
+        </xacro:unless>
       </xacro:unless>
       <xacro:if value="$(arg leg)">
         <parameters>$(find joint_lab)/config/leg.yaml</parameters>

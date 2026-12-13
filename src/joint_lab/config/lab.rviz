@@ -1,0 +1,28 @@
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: torso
+    Frame Rate: 30
+    Background Color: 32; 39; 49
+  Displays:
+    - Class: rviz_default_plugins/RobotModel
+      Name: Humanoid
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/TF
+      Name: Joint frames
+      Enabled: false
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.2
+      Pitch: 0.22
+      Yaw: 0.8
+      Target Frame: torso
+Window Geometry:
+  Width: 940
+  Height: 760
