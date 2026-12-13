@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 cd "$(dirname "$0")/.."
-tar cf - scripts src evidence | docker run --network none --rm -i humanoid-ros2-humble:dev timeout 810 bash -ec '
+tar cf - scripts src evidence | docker run --init --network none --rm -i humanoid-ros2-humble:dev timeout 810 bash -ec '
 mkdir /lab
 cd /lab
 tar xf -

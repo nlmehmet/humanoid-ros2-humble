@@ -19,7 +19,7 @@ Validation runs analytical IK, geometry and timing tests, pitch joint, leg, free
 
 ```bash
 set -eo pipefail
-git archive HEAD scripts src | docker run --rm -i --network none humanoid-ros2-humble:dev bash -ec '
+git archive HEAD scripts src | docker run --init --rm -i --network none humanoid-ros2-humble:dev bash -ec '
 mkdir /lab
 cd /lab
 tar xf -
@@ -34,7 +34,7 @@ Use a new name for every batch. Keep the container for inspection. The campaign 
 ```bash
 set -eo pipefail
 name=humanoid-qualification-01
-git archive HEAD scripts src | docker run --name "$name" --network none -i humanoid-ros2-humble:dev bash -ec '
+git archive HEAD scripts src | docker run --init --name "$name" --network none -i humanoid-ros2-humble:dev bash -ec '
 mkdir /lab
 cd /lab
 tar xf -
