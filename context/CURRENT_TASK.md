@@ -1,4 +1,12 @@
-# AI branch checkpoint · standing balance
+# AI branch checkpoint · assisted walking
+
+On `feature/ai-locomotion`, [protocol](../docs/ai-walk-protocol.md) at `c38c7fd` preceded tuning. Timed standing at `bd400d0` settled in 28/30 cases without world velocity and 29/30 with it. The two quiet cases still showed slight tilt.
+
+- Cloud Debian 13, CPU Python 3.12.14. [Code and commands](../docs/ai-walking.md) at `28e40f0` trained seeds 17 and 27 for 49,152 steps each. All 12 walks passed with [240 measured steps](../evidence/ai-walk/steps.csv). Maximum stance displacement was 4.70 mm across controllers. Both reference controllers also passed. The learned residual reduced peak tilt with a small tracking tradeoff. Early development trials exceeded the slip limit. The walking model assumes reflected motor inertia, which needs sensitivity testing.
+- At `28e40f0`, `python -m unittest ai.test_balance ai.test_walking -v` passed 11 tests. The two standing evaluations reproduced all 155 original and 124 timed rows byte for byte. `python scripts/leg.py` passed 361 round trips and four invalid cases. The two archived transfer tables matched using the replay command below. Package and standalone imports agreed at 2,501 reference times. [Headless CI](https://github.com/nlmehmet/humanoid-ros2-humble/actions/runs/49163321474) passed the earlier `82a2fdc` revision. Check the latest PR run separately.
+- Next vary lateral pushes, timing and motor inertia on the same learned controllers. Do not claim dynamic walking or transfer the policy to hardware. The ROS controller remains classical.
+
+# Previous checkpoint · standing balance
 
 Branch `feature/ai-locomotion` starts at main `49c1a88`. The classical Gazebo pipeline is unchanged. See the [protocol and commands](../docs/AI_ROADMAP.md), [trial table](../evidence/ai-balance.csv) and [lesson](../docs/lessons/15-ai-balance.md).
 

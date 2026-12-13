@@ -47,7 +47,11 @@ Each run takes 64 rollouts of 512 steps. The trainer saves episode returns and a
 - [Training](../ai/train.py) uses PPO with two 32-unit hidden layers in each network. [Lesson 15](lessons/15-ai-balance.md) explains observations and reward. Simulator velocity gives the policy information the current Gazebo pitch trim does not use.
 - [Evaluation](../ai/evaluate.py) runs deterministic actions. Fixed means zero targets with the servos active. Trim uses the pitch term from [experiment.py](../scripts/experiment.py) on the same straight stance. The original gait planner, ROS message delays and Gazebo contact model are outside this test. Pulse duration also differs from the release trials. These numbers cannot establish a new Gazebo recovery limit.
 
-## Next experiments
+## Follow-up
+
+The [timed balance and walking study](ai-walking.md) covers the velocity comparison and the first MuJoCo walking trials. Sensor transfer to Fortress and independent force checks remain open.
+
+## Original experiment plan
 
 1. **Sensor parity.** Repeat the paired test without world velocity. Randomize pulse time and include quiet episodes to measure steady bias. Log ankle speeds, effort and foot slip.
 2. **Contact checks.** Compare the [analytic wrench checks](https://github.com/nlmehmet/humanoid-ros2-humble/tree/feature/humanoid-wrench-validation) with independent simulator loads. Keep estimated pressure out of the feedback loop until validated.

@@ -21,3 +21,5 @@ The release capstone can be checked against the measured 43/60 instantaneous bil
 [Graphical walk study](../evidence/local-v0.1.0/README.md) — Compare torso-fixed RViz articulation with world-frame Gazebo travel. Divide 1.77695 m by 50.295 simulated seconds and check the mean speed against the report. Explain why missing hull margins cannot be treated as zero.
 
 [15 · Learning an ankle correction](../docs/lessons/15-ai-balance.md) covers the observation, action limits, PPO reward and the difference between staying upright and settling. The exercise uses measured +4 N s trials. Lesson 14 lives on the separate wrench-validation branch.
+
+[16 · Residual walking](../docs/lessons/16-residual-walking.md) covers the controller inputs, contact checks and the difference between lower peak tilt and faster travel. Compare the trial CSV with the measured MuJoCo replay.
