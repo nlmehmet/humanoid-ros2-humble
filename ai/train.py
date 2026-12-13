@@ -14,7 +14,7 @@ def main():
     parser.add_argument('--seed', type=int, default=7)
     parser.add_argument('--rollouts', type=int, default=64, help='512 control steps each')
     parser.add_argument('--output', type=Path, default=None)
-    parser.add_argument('--task', choices=['stand', 'velocity', 'imu'], default='stand')
+    parser.add_argument('--task', choices=['stand', 'velocity', 'imu', 'walk'], default='stand')
     args = parser.parse_args()
     if args.rollouts < 1:
         parser.error('rollouts must be positive')
@@ -22,7 +22,13 @@ def main():
     args.output = args.output or Path(f'ai-runs/{prefix}seed{args.seed}')
     torch.set_num_threads(1)
     args.output.mkdir(parents=True, exist_ok=False)
-    task = Balance() if args.task == 'stand' else TimedBalance(velocity=args.task == 'velocity')
+    if args.task == 'walk':
+        from .walking import Walking
+        task = Walking()
+    elif args.task == 'stand':
+        task = Balance()
+    else:
+        task = TimedBalance(velocity=args.task == 'velocity')
     env = Monitor(task, str(args.output / 'episodes'))
     try:
         policy = PPO('MlpPolicy', env, seed=args.seed, device='cpu', n_steps=512,

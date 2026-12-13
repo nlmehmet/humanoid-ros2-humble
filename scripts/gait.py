@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 from math import sqrt
 
-from walk import posture
+if __package__:
+    from .walk import posture
+else:
+    from walk import posture
 
 
 def smooth(t):
