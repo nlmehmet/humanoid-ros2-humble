@@ -1,0 +1,50 @@
+<robot name="swing" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="body" params="name x y z m offset color">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${offset}"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+        <material name="${name}_paint"><color rgba="${color}"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${offset}"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${offset}"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}"
+                 izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+  <link name="world"/>
+  <xacro:body name="base" x="0.16" y="0.12" z="0.06" m="1.0" offset="0" color="0.2 0.3 0.4 1"/>
+  <joint name="anchor" type="fixed">
+    <parent link="world"/><child link="base"/>
+    <origin xyz="0 0 0.8"/>
+  </joint>
+  <xacro:body name="arm" x="0.04" y="0.04" z="0.30" m="0.6" offset="-0.15" color="1 0.5 0.1 1"/>
+  <joint name="pitch" type="revolute">
+    <parent link="base"/><child link="arm"/>
+    <origin xyz="0 0 -0.05"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1" upper="1" velocity="2" effort="5"/>
+    <dynamics damping="0.05"/>
+  </joint>
+  <ros2_control name="SwingSystem" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <joint name="pitch">
+      <command_interface name="position">
+        <param name="min">-1</param><param name="max">1</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find joint_lab)/config/control.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

@@ -4,7 +4,7 @@ An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, an
 
 ## Status
 
-The [headless Gazebo Fortress control check](docs/lessons/humble-control.md) passed in Codex Cloud using the upstream cart demo. The first humanoid joint model is pending.
+The [headless Gazebo Fortress control check](docs/lessons/humble-control.md) passed in Codex Cloud using the upstream cart demo. The custom [pitch joint](docs/lessons/acceptance.md) also passed headless validation.
 
 ## Target environment
 
@@ -37,7 +37,9 @@ git clone https://github.com/nlmehmet/humanoid-ros2-humble.git
 cd humanoid-ros2-humble
 ```
 
-The repository will contain ROS 2 packages under `src/` as they are implemented. Build and launch instructions will be added after the environment and initial package are verified.
+On Linux amd64 with Docker, run `scripts/install` once to build the pinned development image. Reuse the existing cloud image when available. Run `scripts/validate` from the checkout for an isolated build and headless test. In an existing Humble container with the checkout mounted, run `scripts/build` then `scripts/test`. For a persistent server, source `install/setup.bash` after building and run `ros2 launch joint_lab simulate.launch.py`.
+
+Study [the ROS graph](docs/lessons/01-graph.md), [mechanics](docs/lessons/02-mechanics.md) and [feedback](docs/lessons/03-feedback.md).
 
 ## Public repository policy
 
