@@ -12,6 +12,10 @@ def stamp(msg):
     return t.sec + t.nanosec * 1e-9
 
 
+class PairUnavailable(RuntimeError):
+    pass
+
+
 class Alignment:
     def __init__(self):
         self.buffers = defaultdict(lambda: deque(maxlen=48))
@@ -35,7 +39,7 @@ class Alignment:
                 loads = {first: left, second: right}
                 break
         else:
-            raise RuntimeError('No fresh synchronized ankle pair')
+            raise PairUnavailable('No fresh synchronized ankle pair')
         for side, load in loads.items():
             foot = min(self.buffers[side+'_contact'],
                        key=lambda item: abs(stamp(item) - stamp(load)))

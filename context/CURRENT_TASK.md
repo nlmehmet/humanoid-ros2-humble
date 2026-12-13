@@ -19,3 +19,5 @@ Continue toward [GOALS.md](../GOALS.md) without awaiting routine milestone promp
 3960ffd first fresh walk aborted in static calibration with no fresh ankle pair. The queue depth of ten can hold about 100 ms at 100 Hz, longer than the freshness budget. Restore the original depth of one while retaining bounded stamped history in Alignment. Preserve the failed run. Requalify on clean launches.
 
 3960ffd batch complete — one walk pass, two synchronization aborts, three routine passes, 3/3 recovery at 2.4 N s and 0/3 at 3.2 N s. [Second batch](../evidence/3960ffd/summary.txt). Fresh build at 2c1ac52 passed five deterministic tests. Repeat the same campaign before release.
+
+2c1ac52 — CI 49137533205 passed and PR #6 merged as 3f1ec8b. First walk passed, second stopped on missing fresh pair in step seven. New hypothesis: the joint clock can advance before bridge callbacks. Allow two force periods of waiting for a valid pair before taking the pose snapshot, with the same age and skew constraints. Test a fresh batch after this change.

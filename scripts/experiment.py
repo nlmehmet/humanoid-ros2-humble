@@ -67,10 +67,10 @@ class Lab(Node):
         start = self.now
         while self.now < start + .02 or len(self.data) < 6 or not self.command.get_subscription_count():
             rclpy.spin_once(self)
+        contacts, wrenches, dynamics = self.measurements()
         poses = {p.child_frame_id: p.transform for p in self.data['pose'].transforms}
         if not poses.keys() >= set(self.table) | {'humanoid'}:
             raise RuntimeError('Incomplete link poses')
-        contacts, wrenches, dynamics = self.measurements()
         root, com, feet, forces, polygon, cop = estimate(
             self.table, poses, contacts, wrenches, dynamics)
         self.polygon = polygon
