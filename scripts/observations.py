@@ -55,7 +55,7 @@ def margin(polygon, point):
                for (a, b), (c, d) in zip(polygon, polygon[1:] + polygon[:1]))
 
 
-def estimate(table, poses, contacts, wrenches):
+def estimate(table, poses, contacts, wrenches, dynamics=None):
     root = poses['humanoid']
     origin = vector(root.translation)
     basis = rotation(root.rotation)
@@ -77,10 +77,12 @@ def estimate(table, poses, contacts, wrenches):
         feet.append(position + axes @ [0., 0., -.06])
         for contact in contacts[side].contacts:
             points.extend((p.x, p.y) for p in contact.positions)
-        # Child-to-parent load plus foot weight, neglecting foot acceleration.
+        # The baseline assumes static feet. The release observer adds m*a at the COM.
         wrench = wrenches[side].wrench
         reaction = axes @ vector(wrench.force)
         weight = np.array([0., 0., mass * 9.81])
+        if dynamics is not None:
+            weight += mass * dynamics.acceleration(side, center)
         if contacts[side].contacts:
             forces.append(reaction + weight)
             moment += (axes @ vector(wrench.torque) + np.cross(position, reaction)
