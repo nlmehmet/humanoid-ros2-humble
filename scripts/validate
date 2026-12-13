@@ -1,11 +1,12 @@
 #!/bin/bash
 set -eo pipefail
 cd "$(dirname "$0")/.."
-tar cf - scripts src | docker run --network none --rm -i humanoid-ros2-humble:dev timeout 180 bash -ec '
+tar cf - scripts src | docker run --network none --rm -i humanoid-ros2-humble:dev timeout 360 bash -ec '
 mkdir /lab
 cd /lab
 tar xf -
 scripts/build
 python3 scripts/leg.py
 scripts/test
-scripts/test leg'
+scripts/test leg
+scripts/test humanoid'

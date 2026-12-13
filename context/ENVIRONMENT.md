@@ -17,3 +17,5 @@ Cloud checks ran in an Ubuntu 22.04 Docker container on Debian 13. See the [inst
 Use `ign gazebo -s` for Fortress server-only execution, and verify the actual installed command and world before running. No GPU or rendering support is assumed. Local visualization should use the same commit and configuration as cloud tests.
 
 The Dockerfile pins the verified OSRF digest and four control package builds. The archive must retain those builds. The cloud run reused image f9d2a2dedbd9. Run scripts/validate to repeat the joint check.
+
+Run scripts/validate for the single joint, analytical grid, simulated leg and biped. In an existing built workspace scripts/test accepts single, leg or humanoid. The GitHub Actions job runs on pull requests and manual dispatch.

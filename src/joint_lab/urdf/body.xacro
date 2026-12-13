@@ -1,0 +1,21 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="body" params="name x y z m offset color">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${offset}"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+        <material name="${name}_paint"><color rgba="${color}"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${offset}"/>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${offset}"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m*(y*y+z*z)/12}" iyy="${m*(x*x+z*z)/12}"
+                 izz="${m*(x*x+y*y)/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+</robot>

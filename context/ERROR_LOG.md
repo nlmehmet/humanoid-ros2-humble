@@ -5,3 +5,5 @@
 For each issue, record sanitized reproduction steps, expected and actual results, root cause, fix and verification. Never publish secrets or private machine logs.
 
 Fortress could not load gz_ros2_control-system when launched directly. Passing the ROS control package library directory via IGN_GAZEBO_SYSTEM_PLUGIN_PATH restored both controllers. The standalone run passed.
+
+The first whole-body spawn used identical joint and link names and produced no controller. Unique _joint names restored startup. A bilateral ankle roll test produced negligible torso roll and failed its minimum-lean check. Ankle pitch excited the intended torso motion and passed the same thresholds.

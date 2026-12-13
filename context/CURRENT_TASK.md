@@ -1,5 +1,5 @@
 # Current task
 
-PR #1 merged at dfc8927. The cloud toolchain and upstream cart remain verified. The custom pitch rig passed scripts/validate in the retained image. See [criteria and results](../docs/lessons/acceptance.md).
+The cart baseline, custom pitch joint and planar leg are merged through PR #3. See the [joint measurements](../docs/lessons/acceptance.md), [leg grid](../docs/lessons/04-leg.md) and [free-base experiment](../docs/lessons/05-biped.md). The first full-body cloud run passed standing, pitch correction and one slow right step with left catch-up.
 
-The [two-link leg](../docs/lessons/04-leg.md) passed both kinematics and simulated movement checks. Progress from a fixed hip to a paired leg model, support contacts, free standing, disturbance recovery and gait. Keep local GUI and hardware checks pending.
+Next experiments should measure contact forces and stance slip, then test repeated steps and recovery under external pushes before increasing speed. GUI and hardware checks remain pending. Preserve the tested image and use scripts/validate to check regressions.

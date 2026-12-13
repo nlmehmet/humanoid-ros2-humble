@@ -1,0 +1,76 @@
+<robot name="humanoid" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="body.xacro"/>
+  <xacro:macro name="hinge" params="parent child axis at:='0 0 0' low:=-1 high:=1">
+    <joint name="${child}_joint" type="revolute">
+      <parent link="${parent}"/><child link="${child}"/>
+      <origin xyz="${at}"/><axis xyz="${axis}"/>
+      <limit lower="${low}" upper="${high}" effort="20" velocity="3"/>
+      <dynamics damping="0.1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="hub" params="name">
+    <xacro:body name="${name}" x="0.035" y="0.035" z="0.035" m="0.08" offset="0" color="0.3 0.3 0.3 1"/>
+  </xacro:macro>
+  <xacro:body name="torso" x="0.14" y="0.24" z="0.32" m="5" offset="0.16" color="0.15 0.4 0.7 1"/>
+  <xacro:hub name="neck_yaw"/>
+  <xacro:hinge parent="torso" child="neck_yaw" axis="0 0 1" at="0 0 0.34"/>
+  <xacro:body name="head" x="0.12" y="0.12" z="0.14" m="0.6" offset="0.08" color="0.9 0.9 0.9 1"/>
+  <xacro:hinge parent="neck_yaw" child="head" axis="0 1 0"/>
+  <xacro:macro name="side" params="s sign">
+    <xacro:hub name="${s}_shoulder"/>
+    <xacro:hinge parent="torso" child="${s}_shoulder" axis="0 1 0" at="0 ${sign*0.16} 0.29"/>
+    <xacro:body name="${s}_upper_arm" x="0.045" y="0.045" z="0.2" m="0.35" offset="-0.1" color="0.4 0.6 0.8 1"/>
+    <xacro:hinge parent="${s}_shoulder" child="${s}_upper_arm" axis="1 0 0"/>
+    <xacro:body name="${s}_forearm" x="0.04" y="0.04" z="0.2" m="0.25" offset="-0.1" color="0.7 0.8 0.9 1"/>
+    <xacro:hinge parent="${s}_upper_arm" child="${s}_forearm" axis="0 1 0" at="0 0 -0.2" low="-2" high="0"/>
+    <xacro:hub name="${s}_hip_yaw"/>
+    <xacro:hinge parent="torso" child="${s}_hip_yaw" axis="0 0 1" at="0 ${sign*0.08} 0"/>
+    <xacro:hub name="${s}_hip_roll"/>
+    <xacro:hinge parent="${s}_hip_yaw" child="${s}_hip_roll" axis="1 0 0"/>
+    <xacro:body name="${s}_thigh" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="1 0.5 0.1 1"/>
+    <xacro:hinge parent="${s}_hip_roll" child="${s}_thigh" axis="0 1 0"/>
+    <xacro:body name="${s}_shin" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="0.1 0.6 0.7 1"/>
+    <xacro:hinge parent="${s}_thigh" child="${s}_shin" axis="0 1 0" at="0 0 -0.3" low="0" high="2"/>
+    <xacro:hub name="${s}_ankle"/>
+    <xacro:hinge parent="${s}_shin" child="${s}_ankle" axis="0 1 0" at="0 0 -0.3"/>
+    <xacro:body name="${s}_foot" x="0.24" y="0.14" z="0.06" m="0.45" offset="-0.03" color="0.2 0.2 0.3 1"/>
+    <xacro:hinge parent="${s}_ankle" child="${s}_foot" axis="1 0 0"/>
+  </xacro:macro>
+  <xacro:side s="left" sign="1"/>
+  <xacro:side s="right" sign="-1"/>
+  <xacro:macro name="motor" params="name">
+    <joint name="${name}_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <ros2_control name="Body" type="system">
+    <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
+    <xacro:motor name="neck_yaw"/>
+    <xacro:motor name="head"/>
+    <xacro:motor name="left_shoulder"/>
+    <xacro:motor name="left_upper_arm"/>
+    <xacro:motor name="left_forearm"/>
+    <xacro:motor name="left_hip_yaw"/>
+    <xacro:motor name="left_hip_roll"/>
+    <xacro:motor name="left_thigh"/>
+    <xacro:motor name="left_shin"/>
+    <xacro:motor name="left_ankle"/>
+    <xacro:motor name="left_foot"/>
+    <xacro:motor name="right_shoulder"/>
+    <xacro:motor name="right_upper_arm"/>
+    <xacro:motor name="right_forearm"/>
+    <xacro:motor name="right_hip_yaw"/>
+    <xacro:motor name="right_hip_roll"/>
+    <xacro:motor name="right_thigh"/>
+    <xacro:motor name="right_shin"/>
+    <xacro:motor name="right_ankle"/>
+    <xacro:motor name="right_foot"/>
+  </ros2_control>
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find joint_lab)/config/body.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

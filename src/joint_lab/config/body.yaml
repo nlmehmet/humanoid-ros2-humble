@@ -1,0 +1,12 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    body_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+body_controller:
+  ros__parameters:
+    joints: [neck_yaw_joint, head_joint, left_shoulder_joint, left_upper_arm_joint, left_forearm_joint, left_hip_yaw_joint, left_hip_roll_joint, left_thigh_joint, left_shin_joint, left_ankle_joint, left_foot_joint, right_shoulder_joint, right_upper_arm_joint, right_forearm_joint, right_hip_yaw_joint, right_hip_roll_joint, right_thigh_joint, right_shin_joint, right_ankle_joint, right_foot_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
