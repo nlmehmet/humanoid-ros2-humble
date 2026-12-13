@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from stable_baselines3 import PPO
 
-from .balance import Balance
+from .balance import Balance, TimedBalance
 
 
 def fixed(obs):
@@ -26,11 +26,15 @@ def controllers(runs):
     yield 'trim', trim
     for run in runs:
         model = PPO.load(run / 'policy.zip', device='cpu')
-        yield run.name, lambda obs, policy=model: policy.predict(obs, deterministic=True)[0]
+        def predict(obs, policy=model):
+            if policy.observation_space.shape == (3,):
+                obs = obs[[0, 1, 3]]
+            return policy.predict(obs, deterministic=True)[0]
+        yield run.name, predict
 
 
-def evaluate(env, policy, impulse):
-    obs, _ = env.reset(options={'impulse': impulse})
+def evaluate(env, policy, impulse, **options):
+    obs, _ = env.reset(options={'impulse': impulse, **options})
     tilts, rates = [], []
     while True:
         action = policy(obs)
@@ -49,18 +53,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runs', nargs='+', type=Path, help='directories produced by ai.train')
     parser.add_argument('--csv', type=Path, default=Path('ai-runs/results.csv'))
+    parser.add_argument('--timed', action='store_true', help='vary pulse onset and include a quiet case')
     args = parser.parse_args()
     torch.set_num_threads(1)
-    env = Balance()
+    env = TimedBalance(velocity=True) if args.timed else Balance()
     grid = [0., *[sign*x for x in (1.6, 2.4, 3.2, 4., 4.8) for sign in (-1, 1)]]
     random = np.random.default_rng(1001).uniform(-env.max_impulse, env.max_impulse, 20)
+    groups = [('grid', grid), ('random', random)]
+    if args.timed:
+        rng = np.random.default_rng(2041)
+        groups = [('quiet', [0.]), ('timed', rng.uniform(-env.max_impulse, env.max_impulse, 30))]
+        starts = rng.integers(15, 66, 30)
     rows = []
     if len({'fixed', 'trim', *(run.name for run in args.runs)}) != len(args.runs) + 2:
         parser.error('use unique run names other than fixed or trim')
     for label, policy in controllers(args.runs):
-        for group, pulses in [('grid', grid), ('random', random)]:
-            batch = [dict(controller=label, group=group, **evaluate(env, policy, impulse))
-                     for impulse in pulses]
+        for group, pulses in groups:
+            batch = []
+            for i, impulse in enumerate(pulses):
+                options = {'start': int(starts[i])} if args.timed else {}
+                result = evaluate(env, policy, impulse, **options)
+                batch.append(dict(controller=label, group=group, **options, **result))
             rows.extend(batch)
             print(label, group, len(batch), 'episodes, failures', sum(r['failed'] for r in batch),
                   'settled', sum(r['settled'] for r in batch),

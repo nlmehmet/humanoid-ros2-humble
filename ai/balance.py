@@ -62,6 +62,35 @@ class Balance(gym.Env):
             raise RuntimeError('Invalid state or unexpected simulation reset')
         obs, info = self._observe()
         failed = info['tilt'] > .15 or info['height'] < .53
-        cost = (info['tilt']/.05)**2 + .15*obs[1]**2 + .1*obs[2]**2 + .02*obs[3]**2
+        # The reward stays identical when the policy cannot see world velocity.
+        vx = np.float32(d.qvel[0] / .3)
+        cost = (info['tilt']/.05)**2 + .15*obs[1]**2 + .1*vx**2 + .02*obs[-1]**2
         reward = math.exp(-cost) - 5. * failed
         return obs, reward, failed, self.steps >= self.horizon and not failed, info
+
+
+class TimedBalance(Balance):
+    """Randomize pulse timing and optionally omit simulated world velocity."""
+
+    def __init__(self, velocity=False):
+        super().__init__()
+        self.velocity = velocity
+        if not velocity:
+            self.observation_space = gym.spaces.Box(-np.inf, np.inf, (3,), np.float32)
+
+    def _observe(self):
+        obs, info = super()._observe()
+        if not self.velocity:
+            obs = obs[[0, 1, 3]]
+        return obs, info
+
+    def reset(self, *, seed=None, options=None):
+        options = options or {}
+        super().reset(seed=seed, options=options)
+        start = options.get('start', self.np_random.integers(15, 66))
+        if not isinstance(start, (int, np.integer)) or not 15 <= start <= 65:
+            raise ValueError('Pulse start must be an integer tick in [15, 65]')
+        self.pulse_start = int(start)
+        if 'impulse' not in options and self.np_random.random() < .2:
+            self.impulse = 0.
+        return self._observe()

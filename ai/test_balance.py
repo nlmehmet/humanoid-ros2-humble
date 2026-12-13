@@ -6,7 +6,7 @@ import numpy as np
 import yaml
 from stable_baselines3.common.env_checker import check_env
 
-from .balance import Balance
+from .balance import Balance, TimedBalance
 from .evaluate import evaluate, fixed, trim
 from .model import URDF
 
@@ -63,6 +63,23 @@ class BalanceTests(unittest.TestCase):
             impulse += force * env.dt
         self.assertAlmostEqual(impulse, -2.4)
         self.assertAlmostEqual(env.data.time, .6)
+
+    def test_paired_sensing(self):
+        imu, full = TimedBalance(), TimedBalance(velocity=True)
+        for seed in range(10):
+            for env in (imu, full):
+                env.reset(seed=seed)
+            self.assertEqual(imu.pulse_start, full.pulse_start)
+            self.assertEqual(imu.impulse, full.impulse)
+        for env in (imu, full):
+            env.reset(options={'start': 31, 'impulse': 1.6})
+        for tick in range(40):
+            small, *other = imu.step([0.])
+            large, *rest = full.step([0.])
+            self.assertEqual(other, rest)
+            np.testing.assert_array_equal(small, large[[0, 1, 3]])
+            self.assertAlmostEqual(imu.data.xfrc_applied[imu.torso, 0],
+                                   16. if 31 <= tick < 36 else 0.)
 
     def test_invalid_inputs(self):
         for command in ([1.1], [np.nan], [1., 1.]):
