@@ -1,4 +1,4 @@
-"""Evaluate fixed posture and trained policies under identical torso pulses."""
+"""Evaluate fixed posture, classical pitch trim and trained policies under identical torso pulses."""
 import argparse
 import csv
 from pathlib import Path
@@ -10,19 +10,37 @@ from stable_baselines3 import PPO
 from .balance import Balance
 
 
+def fixed(obs):
+    return np.zeros(1, np.float32)
+
+
+def trim(obs):
+    # The sagittal term in scripts/experiment.py applied to a straight stance.
+    pitch, rate = .05 * obs[0], obs[1]
+    target = np.clip(.15 * pitch + .003 * rate, -.04, .04)
+    return np.array([target / .04], np.float32)
+
+
+def controllers(runs):
+    yield 'fixed', fixed
+    yield 'trim', trim
+    for run in runs:
+        model = PPO.load(run / 'policy.zip', device='cpu')
+        yield run.name, lambda obs, policy=model: policy.predict(obs, deterministic=True)[0]
+
+
 def evaluate(env, policy, impulse):
     obs, _ = env.reset(options={'impulse': impulse})
     tilts, rates = [], []
     while True:
-        action = (np.zeros(1, np.float32) if policy is None
-                  else policy.predict(obs, deterministic=True)[0])
+        action = policy(obs)
         obs, _, failed, timed_out, info = env.step(action)
         tilts.append(info['tilt'])
         rates.append(abs(info['pitch_rate']))
         if failed or timed_out:
             break
     settled = not failed and max(tilts[-20:]) <= .015 and max(rates[-20:]) <= .1
-    return dict(impulse_Ns=round(impulse, 8), steps=len(tilts), failed=int(failed),
+    return dict(impulse_Ns=impulse, steps=len(tilts), failed=int(failed),
                 settled=int(settled), peak_rad=round(max(tilts), 8),
                 rms_rad=round(float(np.sqrt(np.mean(np.square(tilts)))), 8))
 
@@ -37,9 +55,9 @@ def main():
     grid = [0., *[sign*x for x in (1.6, 2.4, 3.2, 4., 4.8) for sign in (-1, 1)]]
     random = np.random.default_rng(1001).uniform(-env.max_impulse, env.max_impulse, 20)
     rows = []
-    for run in [None, *args.runs]:
-        label = run.name if run else 'fixed'
-        policy = PPO.load(run / 'policy.zip', device='cpu') if run else None
+    if len({'fixed', 'trim', *(run.name for run in args.runs)}) != len(args.runs) + 2:
+        parser.error('use unique run names other than fixed or trim')
+    for label, policy in controllers(args.runs):
         for group, pulses in [('grid', grid), ('random', random)]:
             batch = [dict(controller=label, group=group, **evaluate(env, policy, impulse))
                      for impulse in pulses]

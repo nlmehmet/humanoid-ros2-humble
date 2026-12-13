@@ -7,7 +7,7 @@ import yaml
 from stable_baselines3.common.env_checker import check_env
 
 from .balance import Balance
-from .evaluate import evaluate
+from .evaluate import evaluate, fixed, trim
 from .model import URDF
 
 
@@ -72,9 +72,13 @@ class BalanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.env.reset(options={'impulse': pulse})
 
+    def test_trim_units_and_saturation(self):
+        self.assertAlmostEqual(trim([1., .5, 0., 0.])[0] * .04, .009)
+        self.assertEqual(trim([-10., 0., 0., 0.])[0], -1.)
+
     def test_quiet_stance_and_failure(self):
-        self.assertEqual(evaluate(self.env, None, 0.)['settled'], 1)
-        self.assertEqual(evaluate(self.env, None, 4.8)['failed'], 1)
+        self.assertEqual(evaluate(self.env, fixed, 0.)['settled'], 1)
+        self.assertEqual(evaluate(self.env, fixed, 4.8)['failed'], 1)
         self.env.reset(seed=1)
         self.env.data.qpos[2] = .48
         # Isolate the height cutoff from foot contact impulses.
