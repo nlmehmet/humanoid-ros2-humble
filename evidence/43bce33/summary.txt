@@ -1,0 +1,96 @@
+continuous-1 exit 0
+1 x 0.05267 lift 0.03467 slip 0.00146 advance 0.09064 True True
+2 x 0.14463 lift 0.03451 slip 0.00354 advance 0.18179 True True
+3 x 0.23923 lift 0.03363 slip 0.00484 advance 0.18579 True True
+4 x 0.33326 lift 0.03367 slip 0.00499 advance 0.18808 True True
+5 x 0.42634 lift 0.03379 slip 0.00499 advance 0.18692 True True
+6 x 0.51886 lift 0.03378 slip 0.00362 advance 0.18564 True True
+7 x 0.61288 lift 0.03384 slip 0.00493 advance 0.18699 True True
+8 x 0.70718 lift 0.03388 slip 0.00392 advance 0.18897 True True
+9 x 0.79784 lift 0.03402 slip 0.00375 advance 0.18464 True True
+10 x 0.88905 lift 0.03386 slip 0.00262 advance 0.18173 True True
+11 x 0.98364 lift 0.03383 slip 0.00474 advance 0.18643 True True
+12 x 1.07609 lift 0.03395 slip 0.00381 advance 0.18698 True True
+13 x 1.16822 lift 0.03356 slip 0.00415 advance 0.18474 True True
+14 x 1.26423 lift 0.03409 slip 0.00541 advance 0.18808 True True
+15 x 1.35621 lift 0.03402 slip 0.00341 advance 0.18786 True True
+16 x 1.44998 lift 0.03435 slip 0.00559 advance 0.18601 True True
+17 x 1.54452 lift 0.03405 slip 0.00465 advance 0.18877 True True
+18 x 1.63779 lift 0.03374 slip 0.00393 advance 0.18588 True True
+19 x 1.73003 lift 0.03423 slip 0.00418 advance 0.18608 True True
+20 x 1.77022 lift 0.03466 slip 0.00306 advance 0.09609 True True
+travel 1.7702228595082392 speed 0.03519749591418935 rms 0.010332141950914623
+continuous-2 exit 0
+1 x 0.05375 lift 0.03465 slip 0.00309 advance 0.0906 True True
+2 x 0.147 lift 0.03384 slip 0.00381 advance 0.18502 True True
+3 x 0.24097 lift 0.03409 slip 0.00484 advance 0.18671 True True
+4 x 0.33423 lift 0.03395 slip 0.00467 advance 0.1871 True True
+5 x 0.42733 lift 0.03377 slip 0.00377 advance 0.18652 True True
+6 x 0.52093 lift 0.03391 slip 0.00523 advance 0.18689 True True
+7 x 0.61443 lift 0.03401 slip 0.00452 advance 0.1867 True True
+8 x 0.70896 lift 0.03392 slip 0.00516 advance 0.18767 True True
+9 x 0.80054 lift 0.03472 slip 0.00317 advance 0.18511 True True
+10 x 0.89359 lift 0.03379 slip 0.00404 advance 0.18477 True True
+11 x 0.98339 lift 0.03454 slip 0.00301 advance 0.18228 True True
+12 x 1.07652 lift 0.03404 slip 0.00405 advance 0.18454 True True
+13 x 1.16959 lift 0.03398 slip 0.00446 advance 0.18596 True True
+14 x 1.26377 lift 0.03443 slip 0.00411 advance 0.18753 True True
+15 x 1.35706 lift 0.03425 slip 0.00493 advance 0.18613 True True
+16 x 1.44733 lift 0.03398 slip 0.00464 advance 0.18395 True True
+17 x 1.54064 lift 0.03394 slip 0.00489 advance 0.18505 True True
+18 x 1.632 lift 0.03466 slip 0.00403 advance 0.18444 True True
+19 x 1.72542 lift 0.03404 slip 0.00451 advance 0.18567 True True
+20 x 1.7638 lift 0.03404 slip 0.00174 advance 0.09448 True True
+travel 1.7638042683883532 speed 0.03506778273830155 rms 0.010296916237877516
+continuous-3 exit 0
+1 x 0.05226 lift 0.03466 slip 0.0018 advance 0.08937 True True
+2 x 0.14728 lift 0.03385 slip 0.00638 advance 0.18528 True True
+3 x 0.24092 lift 0.03397 slip 0.00381 advance 0.18791 True True
+4 x 0.33444 lift 0.03387 slip 0.00479 advance 0.18653 True True
+5 x 0.42828 lift 0.0339 slip 0.00538 advance 0.18846 True True
+6 x 0.52284 lift 0.0338 slip 0.00562 advance 0.18763 True True
+7 x 0.6162 lift 0.03396 slip 0.00409 advance 0.18702 True True
+8 x 0.70937 lift 0.03377 slip 0.00468 advance 0.18784 True True
+9 x 0.80308 lift 0.03398 slip 0.00461 advance 0.18702 True True
+10 x 0.89531 lift 0.03375 slip 0.00404 advance 0.18548 True True
+11 x 0.98959 lift 0.03389 slip 0.00554 advance 0.1862 True True
+12 x 1.08042 lift 0.03401 slip 0.00422 advance 0.18478 True True
+13 x 1.17491 lift 0.03396 slip 0.00487 advance 0.18734 True True
+14 x 1.2662 lift 0.03424 slip 0.00389 advance 0.18486 True True
+15 x 1.3575 lift 0.0339 slip 0.00342 advance 0.18233 True True
+16 x 1.44882 lift 0.034 slip 0.00379 advance 0.18269 True True
+17 x 1.54305 lift 0.03401 slip 0.00451 advance 0.1863 True True
+18 x 1.63669 lift 0.0341 slip 0.00425 advance 0.18719 True True
+19 x 1.72774 lift 0.03403 slip 0.00452 advance 0.18461 True True
+20 x 1.76827 lift 0.03439 slip 0.00303 advance 0.09542 True True
+travel 1.7682698411210143 speed 0.035156566815536 rms 0.0103360592937276
+routine-1 exit 0
+pulse 200 dispatch 2.172 late 0.005 peak 4.853589663125493e-05 entry 0.0 final -1.2310553839314546e-08 pass True
+pulse 400 dispatch 5.175 late 0.008 peak 0.000336773080608121 entry 0.0 final -1.486013793363271e-07 pass True
+pulse 800 dispatch 8.186 late 0.019 peak 0.0009125632983037755 entry 0.0 final -1.551399403263854e-06 pass True
+pulse 1600 dispatch 11.168 late 0.001 peak 0.006944390933665864 entry 0.0 final -8.292112518016185e-05 pass True
+routine-2 exit 0
+pulse 200 dispatch 2.16 late 0.018 peak 6.006104225403716e-05 entry 0.0 final -5.511162201688052e-08 pass True
+pulse 400 dispatch 5.142 late 0.0 peak 0.00036593397188511127 entry 0.0 final -1.7462115023015672e-07 pass True
+pulse 800 dispatch 8.147 late 0.005 peak 0.0010047447414631107 entry 0.0 final -2.5486662940474984e-06 pass True
+pulse 1600 dispatch 11.154 late 0.012 peak 0.0069041452212775314 entry 0.0 final 8.734268706157622e-05 pass True
+routine-3 exit 0
+pulse 200 dispatch 2.092 late 0.006 peak 9.215517326834755e-05 entry 0.0 final -4.2393635338928384e-08 pass True
+pulse 400 dispatch 5.096 late 0.01 peak 0.00032398727794419265 entry 0.0 final -1.485611511451612e-07 pass True
+pulse 800 dispatch 8.102 late 0.016 peak 0.0009721667445472535 entry 0.0 final -1.7344222409220954e-06 pass True
+pulse 1600 dispatch 11.102 late 0.016 peak 0.006559859256204031 entry 0.0 final -1.2369044909462086e-05 pass True
+high24-1 exit 0
+pulse 2400 dispatch 2.127 late 0.003 peak 0.0171981882391154 entry 1.8080000000000003 final 0.0035385927973454467 pass True
+high24-2 exit 0
+pulse 2400 dispatch 2.168 late 0.015 peak 0.017171781553416924 entry 1.779 final 0.005605055585237185 pass True
+high24-3 exit 0
+pulse 2400 dispatch 2.263 late 0.01 peak 0.0170689048519985 entry 1.9969999999999999 final -0.0015525687306156223 pass True
+high32-1 exit 1
+pulse 3200 dispatch 2.063 late 0.004 peak 0.03253779274937864 entry None final 0.024494985270224208 pass False
+RuntimeError: Impulse outside recovery contract
+high32-2 exit 1
+pulse 3200 dispatch 2.434 late 0.004 peak 0.0325472763828552 entry None final 0.02487839647076813 pass False
+RuntimeError: Impulse outside recovery contract
+high32-3 exit 1
+pulse 3200 dispatch 2.164 late 0.005 peak 0.03244416185229954 entry None final 0.024936337324379818 pass False
+RuntimeError: Impulse outside recovery contract
