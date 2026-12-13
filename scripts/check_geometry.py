@@ -76,6 +76,11 @@ class Geometry(unittest.TestCase):
             sync.buffers[side+'_contact'].append(contact)
         sync.sample(.11)
         self.assertEqual(sync.paired, [1, 0])
+        newer = WrenchStamped()
+        newer.header.stamp.nanosec = 140000000
+        sync.buffers['left'].append(newer)
+        _, loads, _ = sync.sample(.15)
+        self.assertEqual(loads['left'].header.stamp.nanosec, 100000000)
         with self.assertRaises(RuntimeError):
             sync.sample(.2)
         for t in (.1, .119, .14, .159, .18):

@@ -27,7 +27,7 @@ class Trial(Lab):
             self.arrival[key] = self.now
             if key not in ('pose', 'imu'):
                 self.sync.buffers[key].append(msg)
-        self.create_subscription(kind, topic, receive, 1)
+        self.create_subscription(kind, topic, receive, 10)
 
     def measurements(self):
         return self.sync.sample(self.now)

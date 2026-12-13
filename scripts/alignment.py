@@ -24,15 +24,19 @@ class Alignment:
         self.paired = []
         contacts = {}
         loads = {}
-        # Select the newest common force epoch and the closest contact on each side.
-        epoch = min(stamp(self.buffers[s][-1]) for s in SIDES)
-        if abs(now - epoch) > .08:
-            raise RuntimeError(('wrench age', now - epoch))
-        for side in SIDES:
-            load = min(self.buffers[side], key=lambda item: abs(stamp(item) - epoch))
-            if abs(stamp(load) - epoch) > .010001:
-                raise RuntimeError('Ankle samples out of sync')
-            loads[side] = load
+        # A missed DDS delivery can leave a hole at the latest epoch.
+        # Search backward only inside the freshness budget. Never widen skew.
+        first, second = SIDES
+        for left in reversed(self.buffers[first]):
+            if abs(now - stamp(left)) > .08:
+                continue
+            right = min(self.buffers[second], key=lambda msg: abs(stamp(msg)-stamp(left)))
+            if abs(now-stamp(right)) <= .08 and abs(stamp(left)-stamp(right)) <= .010001:
+                loads = {first: left, second: right}
+                break
+        else:
+            raise RuntimeError('No fresh synchronized ankle pair')
+        for side, load in loads.items():
             foot = min(self.buffers[side+'_contact'],
                        key=lambda item: abs(stamp(item) - stamp(load)))
             delta = abs(stamp(foot) - stamp(load))
