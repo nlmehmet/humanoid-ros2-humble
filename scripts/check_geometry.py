@@ -1,0 +1,59 @@
+"""Deterministic checks for support geometry and gait sequencing."""
+import math
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import xacro
+from ament_index_python.packages import get_package_share_directory
+
+from gait import Gait, smooth
+from observations import hull, margin
+
+
+class Geometry(unittest.TestCase):
+    def test_model(self):
+        path = Path(get_package_share_directory('joint_lab')) / 'urdf/humanoid.urdf.xacro'
+        model = xacro.process_file(str(path), mappings={'sense': 'true'})
+        root = ET.fromstring(model.toxml())
+        mass = 0.
+        for body in root.findall('link'):
+            m = float(body.find('inertial/mass').get('value'))
+            self.assertGreater(m, 0)
+            mass += m
+            dimensions = body.find('collision/geometry/box').get('size')
+            x, y, z = map(float, dimensions.split())
+            inertia = body.find('inertial/inertia')
+            for axis, a, b in [('ixx', y, z), ('iyy', x, z), ('izz', x, y)]:
+                self.assertAlmostEqual(float(inertia.get(axis)), m*(a*a+b*b)/12)
+        self.assertAlmostEqual(mass, 10.82)
+        joints = root.findall('joint')
+        self.assertEqual(len(joints), 20)
+        for joint in joints:
+            limit = joint.find('limit')
+            self.assertLessEqual(float(limit.get('lower')), 0)
+            self.assertGreaterEqual(float(limit.get('upper')), 0)
+            self.assertEqual(float(limit.get('velocity')), 3)
+            self.assertEqual(float(limit.get('effort')), 20)
+
+    def test_support(self):
+        corners = [(-.12, -.15), (.12, -.15), (.12, .15), (-.12, .15)]
+        polygon = hull(corners + corners + [(0, 0), (.12, .01)])
+        self.assertEqual(polygon, corners)
+        self.assertAlmostEqual(margin(polygon, (0, 0)), .12)
+        self.assertAlmostEqual(margin(polygon, (.14, 0)), -.02)
+        self.assertTrue(math.isnan(margin(hull([(0, 0), (1, 0)]), (0, 0))))
+
+    def test_gait(self):
+        self.assertEqual([smooth(t) for t in (-1, .5, 2)], [0., .5, 1.])
+        gait = Gait()
+        for i in range(10):
+            gait.transfer()
+            phase = gait.step(.2 if i % 2 else -.2)
+            self.assertEqual(phase.swing, 1-i%2)
+            self.assertAlmostEqual(phase.end[2+phase.swing], .048 if i%2 else .032)
+            gait.finish()
+
+
+if __name__ == '__main__':
+    unittest.main()

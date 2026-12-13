@@ -9,3 +9,5 @@ Next lesson: ROS 2 fundamentals, environment verification and a small publisher/
 2026-12-13 — [Planar leg](../docs/lessons/04-leg.md) passed the kinematics grid and four Gazebo waypoints.
 
 2026-12-13 — Lesson 05 verifies free standing, one feedback correction and a two-foot step sequence on a flat floor. See the measured results in docs/lessons/05-biped.md.
+
+2026-12-13 — Lessons 06–12 and measured gait plots are available. The ten-step demonstration is quasi-static. Local GUI exercises remain pending.

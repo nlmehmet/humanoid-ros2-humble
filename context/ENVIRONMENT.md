@@ -19,3 +19,5 @@ Use `ign gazebo -s` for Fortress server-only execution, and verify the actual in
 The Dockerfile pins the verified OSRF digest and four control package builds. The archive must retain those builds. The cloud run reused image f9d2a2dedbd9. Run scripts/validate to repeat the joint check.
 
 Run scripts/validate for the single joint, analytical grid, simulated leg and biped. In an existing built workspace scripts/test accepts single, leg or humanoid. The GitHub Actions job runs on pull requests and manual dispatch.
+
+The retained Docker image supports the sensed and effort modes. Use scripts/test gait, push, stress or effort in a built container. The manual stress sweep can return nonzero. Matplotlib is required only for plotting.

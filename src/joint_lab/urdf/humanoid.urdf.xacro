@@ -1,4 +1,5 @@
 <robot name="humanoid" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="sense" default="false"/>
   <xacro:include filename="body.xacro"/>
   <xacro:macro name="hinge" params="parent child axis at:='0 0 0' low:=-1 high:=1">
     <joint name="${child}_joint" type="revolute">
@@ -16,6 +17,13 @@
   <xacro:hinge parent="torso" child="neck_yaw" axis="0 0 1" at="0 0 0.34"/>
   <xacro:body name="head" x="0.12" y="0.12" z="0.14" m="0.6" offset="0.08" color="0.9 0.9 0.9 1"/>
   <xacro:hinge parent="neck_yaw" child="head" axis="0 1 0"/>
+  <xacro:if value="$(arg sense)">
+    <gazebo reference="torso">
+      <sensor name="body_imu" type="imu">
+        <always_on>true</always_on><update_rate>100</update_rate><topic>/imu</topic>
+      </sensor>
+    </gazebo>
+  </xacro:if>
   <xacro:macro name="side" params="s sign">
     <xacro:hub name="${s}_shoulder"/>
     <xacro:hinge parent="torso" child="${s}_shoulder" axis="0 1 0" at="0 ${sign*0.16} 0.29"/>
@@ -35,6 +43,21 @@
     <xacro:hinge parent="${s}_shin" child="${s}_ankle" axis="0 1 0" at="0 0 -0.3"/>
     <xacro:body name="${s}_foot" x="0.24" y="0.14" z="0.06" m="0.45" offset="-0.03" color="0.2 0.2 0.3 1"/>
     <xacro:hinge parent="${s}_ankle" child="${s}_foot" axis="1 0 0"/>
+    <xacro:if value="$(arg sense)">
+      <gazebo reference="${s}_foot_joint">
+        <sensor name="${s}_ft" type="force_torque">
+          <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_ft</topic>
+          <force_torque><frame>child</frame><measure_direction>child_to_parent</measure_direction></force_torque>
+        </sensor>
+      </gazebo>
+      <gazebo reference="${s}_foot">
+        <mu1>1</mu1><mu2>1</mu2>
+        <sensor name="${s}_contact" type="contact">
+          <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_contact</topic>
+          <contact><collision>${s}_foot_collision</collision></contact>
+        </sensor>
+      </gazebo>
+    </xacro:if>
   </xacro:macro>
   <xacro:side s="left" sign="1"/>
   <xacro:side s="right" sign="-1"/>
