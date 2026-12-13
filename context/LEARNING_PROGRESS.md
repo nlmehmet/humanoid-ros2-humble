@@ -13,3 +13,5 @@ Next lesson: ROS 2 fundamentals, environment verification and a small publisher/
 2026-12-13 — Lessons 06–12 and measured gait plots are available. The ten-step demonstration is quasi-static. Local GUI exercises remain pending.
 
 Release lab — Compare the transfer estimator in docs/release-protocol.md with a single sample. Trace the pose clock, contact stamps and force stamps separately. Exercises and GUI review remain with the learner.
+
+Release study — [13 Continuous stepping](../docs/lessons/13-continuous.md) derives the trajectory and force balance. The [workbook](../docs/study.md) links the earlier lessons to code and includes worked solutions. No learner completion or local GUI verification is implied.

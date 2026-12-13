@@ -1,7 +1,7 @@
 # Decisions
 
 - ROS 2 Humble is mandatory for this project.
-- Ubuntu 22.04 and Gazebo Fortress are the proposed environment; actual versions remain unverified.
+- Ubuntu 22.04 and Gazebo Fortress 6.18.0 are verified in the retained Humble image.
 - English is the project language.
 - Develop incrementally and favor low-resource simulation.
 - Public GitHub repository; sanitize all published content.
