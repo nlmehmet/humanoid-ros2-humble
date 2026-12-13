@@ -6,6 +6,12 @@ An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, an
 
 The [headless Gazebo Fortress control check](docs/lessons/humble-control.md) passed in Codex Cloud using the upstream cart demo. The custom [pitch joint](docs/lessons/acceptance.md), planar leg and 20-joint humanoid passed headless cloud tests including a slow step and catch-up.
 
+## Sensed gait and balance
+
+The [cloud experiment](docs/gait-results.md) recorded ten alternating quasi-static steps and 0.3924 m forward displacement. The high-impulse stress test exposed a recovery failure. Continuous dynamic walking remains a research target.
+
+[06 Sensors](docs/lessons/06-sensors.md) · [07 Support](docs/lessons/07-support.md) · [08 LIPM and ZMP](docs/lessons/08-dynamics.md) · [09 Gait](docs/lessons/09-gait.md) · [10 Control](docs/lessons/10-control.md) · [11 Recovery](docs/lessons/11-recovery.md) · [12 Visualization](docs/lessons/12-visualization.md)
+
 ## Target environment
 
 - Ubuntu 22.04 LTS

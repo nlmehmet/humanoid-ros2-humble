@@ -1,5 +1,5 @@
 # Current task
 
-The cart baseline, custom pitch joint and planar leg are merged through PR #3. See the [joint measurements](../docs/lessons/acceptance.md), [leg grid](../docs/lessons/04-leg.md) and [free-base experiment](../docs/lessons/05-biped.md). The first full-body cloud run passed standing, pitch correction and one slow right step with left catch-up.
+The cf3cd56 baseline remains in the regression suite. [Cloud results](../docs/gait-results.md) cover ten alternating quasi-static steps, sensed loads, a separate effort rig and bounded impulse tests. The final 3.2 N s stress case missed the deadline.
 
-Next experiments should measure contact forces and stance slip, then test repeated steps and recovery under external pushes before increasing speed. GUI and hardware checks remain pending. Preserve the tested image and use scripts/validate to check regressions.
+Next, synchronize contact and wrench timestamps, compensate foot dynamics, repeat the impulse sweep with controlled timing and compare passive recovery. Establish repeatable transfer before reducing pauses toward dynamic walking. Local Gazebo and RViz verification is pending. See [lesson 12](../docs/lessons/12-visualization.md).
