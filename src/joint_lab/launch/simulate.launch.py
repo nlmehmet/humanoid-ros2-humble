@@ -3,15 +3,24 @@ from pathlib import Path
 import xacro
 from ament_index_python.packages import get_package_share_directory, get_package_prefix
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    share = Path(get_package_share_directory('joint_lab'))
-    model = xacro.process_file(str(share / 'urdf/swing.urdf.xacro')).toxml()
-    plugin_dir = str(Path(get_package_prefix('gz_ros2_control')) / 'lib')
     return LaunchDescription([
+        DeclareLaunchArgument('leg', default_value='false', choices=['true', 'false']),
+        OpaqueFunction(function=spawn),
+    ])
+
+
+def spawn(context):
+    options = {'leg': LaunchConfiguration('leg').perform(context)}
+    share = Path(get_package_share_directory('joint_lab'))
+    model = xacro.process_file(str(share / 'urdf/swing.urdf.xacro'), mappings=options).toxml()
+    plugin_dir = str(Path(get_package_prefix('gz_ros2_control')) / 'lib')
+    return [
         ExecuteProcess(cmd=['ign', 'gazebo', '-s', '-r', 'empty.sdf'],
                        additional_env={'IGN_GAZEBO_SYSTEM_PLUGIN_PATH': plugin_dir}),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
@@ -21,4 +30,4 @@ def generate_launch_description():
         Node(package='controller_manager', executable='spawner',
              arguments=['joint_state_broadcaster', 'pitch_controller',
                         '--controller-manager-timeout', '40']),
-    ])
+    ]

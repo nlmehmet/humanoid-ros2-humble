@@ -6,4 +6,6 @@ mkdir /lab
 cd /lab
 tar xf -
 scripts/build
-scripts/test'
+python3 scripts/leg.py
+scripts/test
+scripts/test leg'
