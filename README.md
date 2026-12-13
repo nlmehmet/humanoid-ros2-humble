@@ -2,6 +2,12 @@
 
 An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, and context engineering. The goal is to understand and build a simulated humanoid incrementally, from a single controlled joint to bipedal locomotion.
 
+## AI branch · balance and assisted walking
+
+[Watch the replay and reproduce the experiment](docs/ai-walking.md) · [Walking results](evidence/ai-walk/summary.csv) · [Standing study](docs/AI_ROADMAP.md)
+
+In MuJoCo, two PPO policies adjusted the ankles during a planned 20-step walk. Both completed all three trials, including forward and backward pushes. Compared with classical feedback, peak tilt fell by about 7–19% while nominal joint tracking error increased slightly. The ROS 2 controller remains separate.
+
 ## v0.1.0 · Cloud simulation
 
 Three consecutive launches completed 20 alternating steps each. Measured forward travel was 1.764–1.770 m in about 50.3 simulated seconds. The floating base moves continuously with IMU feedback. The evidence supports slow classical stepping with quasi-static characteristics. Dynamic walking and local graphical verification remain open.

@@ -1,8 +1,12 @@
 """Time-parametrized alternating gait, with continuous pelvic translation."""
 import math
 
-from gait import smooth
-from walk import posture
+if __package__:
+    from .gait import smooth
+    from .walk import posture
+else:
+    from gait import smooth
+    from walk import posture
 
 PERIOD = 2.5
 STEP = .090

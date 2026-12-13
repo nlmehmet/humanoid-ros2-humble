@@ -2,14 +2,10 @@
 import math
 from pathlib import Path
 
-import rclpy
-import yaml
-from ament_index_python.packages import get_package_share_directory
-from sensor_msgs.msg import JointState
-from tf2_msgs.msg import TFMessage
-from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
-
-from leg import inverse
+if __package__:
+    from .leg import inverse
+else:
+    from leg import inverse
 
 
 def posture(names, shift, height, left, right):
@@ -35,6 +31,13 @@ def world_foot(root, foot):
 
 
 def main():
+    import rclpy
+    import yaml
+    from ament_index_python.packages import get_package_share_directory
+    from sensor_msgs.msg import JointState
+    from tf2_msgs.msg import TFMessage
+    from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
+
     config = Path(get_package_share_directory('joint_lab')) / 'config/body.yaml'
     names = yaml.safe_load(config.read_text())['body_controller']['ros__parameters']['joints']
     rclpy.init()

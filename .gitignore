@@ -31,3 +31,6 @@ Thumbs.db
 /trial.csv
 /support.csv
 /campaign-output/
+
+# Local policy checkpoints and training logs
+/ai-runs/
