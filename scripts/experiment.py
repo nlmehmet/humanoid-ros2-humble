@@ -139,11 +139,14 @@ class Lab(Node):
         if swing >= 0 and (not unloaded or self.feet[swing, 0]-anchor[swing, 0] < .025):
             raise RuntimeError('Incomplete swing')
 
-    def disturb(self):
+    def disturb(self, stress):
         while not self.push.get_subscription_count():
             rclpy.spin_once(self)
         zero = np.zeros(len(self.names))
-        for force in (100., 200., 400., 800.):
+        levels = [200., 400., 800., 1600.]
+        if stress:
+            levels.extend([2400., 3200.])
+        for force in levels:
             message = EntityWrench()
             message.entity.name = 'humanoid'
             message.entity.type = message.entity.MODEL
@@ -155,14 +158,14 @@ class Lab(Node):
             settled = None
             while self.now - start < 2.25:
                 self.tick()
-                self.send(zero)
+                self.send(zero, duration=.035)
                 self.record(f'push{force:g}', zero)
                 peak = max(peak, abs(self.pitch - baseline))
                 if abs(self.pitch) > .01:
                     settled = None
                 elif settled is None:
                     settled = self.now - start
-            print('pulse N', force, 'peak rad', peak, 'band entry s', settled, flush=True)
+            print('pulse N', force, 'peak rad', peak, 'band entry s', settled if peak > .01 else 'inside throughout', flush=True)
             if peak < 1e-5 or settled is None or settled > 2 or min(self.loads) < 5:
                 raise RuntimeError('No confirmed recovery')
 
@@ -179,8 +182,8 @@ class Lab(Node):
         print('weight', weight, 'loads', self.loads, 'CoM', self.com, 'CoP', self.cop, flush=True)
         if abs(sum(self.loads)-weight) > .05*weight:
             raise RuntimeError('Load calibration')
-        if mode == 'push':
-            return self.disturb()
+        if mode in ('push', 'stress'):
+            return self.disturb(mode == 'stress')
         initial = self.root[0]
         gait = Gait()
         self.phase(gait.transition('bend', 2., (0., .55, 0., 0.)))

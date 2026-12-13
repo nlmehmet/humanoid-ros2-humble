@@ -14,7 +14,7 @@ case "$mode" in
     leg) leg=true ;;
     humanoid) leg=false; body=true; probe=(scripts/walk.py) ;;
     effort) leg=false; effort=true; probe=(scripts/effort.py) ;;
-    gait|push) leg=false; body=true; sense=true; probe=(scripts/experiment.py "$mode") ;;
+    gait|push|stress) leg=false; body=true; sense=true; probe=(scripts/experiment.py "$mode") ;;
     *) exit 2 ;;
 esac
 setsid ros2 launch joint_lab simulate.launch.py leg:="$leg" humanoid:="$body" sense:="$sense" effort:="$effort" >simulation.log 2>&1 &

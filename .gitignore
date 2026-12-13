@@ -27,3 +27,4 @@ Thumbs.db
 # Generated sensor streams
 /gait.csv
 /push.csv
+/stress.csv

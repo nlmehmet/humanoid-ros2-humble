@@ -13,4 +13,5 @@ scripts/test
 scripts/test leg
 scripts/test humanoid
 scripts/test effort
+scripts/test push
 scripts/test gait'
