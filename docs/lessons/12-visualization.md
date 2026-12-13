@@ -10,14 +10,14 @@ encoders → robot_state_publisher → TF → RViz RobotModel
 
 ## Local demonstration
 
-Use Linux amd64 Ubuntu 22.04 with ROS 2 Humble Desktop Full, Fortress, the control packages in the Dockerfile, colcon and Python SciPy installed. The branch's tested demonstration source is pinned below. Run in a new directory on a graphical machine. This demonstration has been prepared and requires visual verification.
+Use Linux amd64 Ubuntu 22.04 with ROS 2 Humble Desktop Full, Fortress, the control packages in the Dockerfile, colcon and Python SciPy installed. For the release walk see [the handoff](../handoff.md). This shorter exercise runs the ten-step regression on the same release. Run in a new directory on a graphical machine. This demonstration has been prepared and requires visual verification.
 
 Terminal A
 
 ```bash
 git clone https://github.com/nlmehmet/humanoid-ros2-humble.git humanoid-demo
 cd humanoid-demo
-git switch --detach b667f1f362ba8b9446cb5a2b61c7933e6da17ebd
+git switch --detach v0.1.0
 source /opt/ros/humble/setup.bash
 scripts/build
 source install/setup.bash

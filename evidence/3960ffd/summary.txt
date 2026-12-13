@@ -1,0 +1,56 @@
+continuous-1 exit 1
+RuntimeError: No fresh synchronized ankle pair
+continuous-2 exit 0
+1 x 0.05384 lift 0.03431 slip 0.00196 advance 0.09081 True True
+2 x 0.14705 lift 0.03392 slip 0.00474 advance 0.18339 True True
+3 x 0.24088 lift 0.03377 slip 0.00495 advance 0.18839 True True
+4 x 0.33236 lift 0.03354 slip 0.00324 advance 0.18424 True True
+5 x 0.42421 lift 0.03401 slip 0.00365 advance 0.18293 True True
+6 x 0.51756 lift 0.03372 slip 0.00486 advance 0.18512 True True
+7 x 0.60895 lift 0.03397 slip 0.00397 advance 0.18524 True True
+8 x 0.69896 lift 0.03468 slip 0.00209 advance 0.18123 True True
+9 x 0.78965 lift 0.03423 slip 0.00305 advance 0.18061 True True
+10 x 0.88239 lift 0.03406 slip 0.00415 advance 0.18442 True True
+11 x 0.97416 lift 0.03421 slip 0.00364 advance 0.18529 True True
+12 x 1.06775 lift 0.0339 slip 0.00444 advance 0.18499 True True
+13 x 1.16011 lift 0.03404 slip 0.0041 advance 0.18398 True True
+14 x 1.25233 lift 0.03394 slip 0.00426 advance 0.18602 True True
+15 x 1.34525 lift 0.03413 slip 0.00333 advance 0.18547 True True
+16 x 1.43866 lift 0.03427 slip 0.00435 advance 0.187 True True
+17 x 1.53202 lift 0.03394 slip 0.00441 advance 0.18577 True True
+18 x 1.62515 lift 0.03411 slip 0.00513 advance 0.18624 True True
+19 x 1.71835 lift 0.03405 slip 0.00363 advance 0.18736 True True
+20 x 1.75688 lift 0.03447 slip 0.00226 advance 0.09388 True True
+travel 1.7568847527283737 speed 0.03492118371553118 rms 0.010285216086818602
+continuous-3 exit 1
+RuntimeError: No fresh synchronized ankle pair
+routine-1 exit 0
+pulse 200 dispatch 2.115 late 0.013 peak 9.739798795194485e-05 entry 0.0 final -2.389280723344295e-08 pass True
+pulse 400 dispatch 5.111 late 0.009 peak 0.0003875618788341221 entry 0.0 final -1.3745417962059936e-07 pass True
+pulse 800 dispatch 8.12 late 0.018 peak 0.0009760978850873011 entry 0.0 final -1.562016918319147e-06 pass True
+pulse 1600 dispatch 11.113 late 0.011 peak 0.006822022460592088 entry 0.0 final 4.890690525999592e-06 pass True
+routine-2 exit 0
+pulse 200 dispatch 2.128 late 0.018 peak 6.715845849810351e-05 entry 0.0 final -1.9734650511527937e-08 pass True
+pulse 400 dispatch 5.111 late 0.001 peak 0.00039727998567791006 entry 0.0 final -1.5933476929286675e-07 pass True
+pulse 800 dispatch 8.115 late 0.005 peak 0.0008641373252105762 entry 0.0 final -1.2109734144420185e-06 pass True
+pulse 1600 dispatch 11.132 late 0.022 peak 0.0065684747504591795 entry 0.0 final -1.923687674432501e-05 pass True
+routine-3 exit 0
+pulse 200 dispatch 2.309 late 0.004 peak 8.931846049023495e-05 entry 0.0 final -6.479920658280404e-08 pass True
+pulse 400 dispatch 5.305 late 0.0 peak 0.0004365763004211923 entry 0.0 final -9.678556855220175e-07 pass True
+pulse 800 dispatch 8.324 late 0.019 peak 0.0009131494620225024 entry 0.0 final -1.1051636828415467e-06 pass True
+pulse 1600 dispatch 11.308 late 0.003 peak 0.006993914917334729 entry 0.0 final -2.2064314894469675e-05 pass True
+high24-1 exit 0
+pulse 2400 dispatch 2.132 late 0.003 peak 0.01716368671739139 entry 1.81 final 0.001341848676094428 pass True
+high24-2 exit 0
+pulse 2400 dispatch 3.055 late 0.008 peak 0.017155799612406736 entry 1.7920000000000003 final 0.0047183286471698446 pass True
+high24-3 exit 0
+pulse 2400 dispatch 2.126 late 0.007 peak 0.01654835461366711 entry 1.5460000000000003 final 0.007359840862097864 pass True
+high32-1 exit 1
+pulse 3200 dispatch 2.079 late 0.004 peak 0.03247178740114762 entry None final 0.02461412243454498 pass False
+RuntimeError: Impulse outside recovery contract
+high32-2 exit 1
+pulse 3200 dispatch 2.2 late 0.01 peak 0.03257469885253752 entry None final 0.025204068552015093 pass False
+RuntimeError: Impulse outside recovery contract
+high32-3 exit 1
+pulse 3200 dispatch 2.096 late 0.016 peak 0.03283758507607736 entry None final 0.022462821817099448 pass False
+RuntimeError: Impulse outside recovery contract

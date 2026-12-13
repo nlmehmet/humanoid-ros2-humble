@@ -1,6 +1,8 @@
 """Deterministic checks for support geometry and gait sequencing."""
 import math
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -9,7 +11,8 @@ import xacro
 from geometry_msgs.msg import WrenchStamped
 from ros_gz_interfaces.msg import Contacts, Contact
 
-from alignment import Alignment
+from alignment import Alignment, PairUnavailable
+from qualification import Trial
 from stride import COUNT, PERIOD, plan
 from ament_index_python.packages import get_package_share_directory
 
@@ -87,6 +90,18 @@ class Geometry(unittest.TestCase):
             sync.time = t
             a = sync.acceleration('left', np.array([t*t, 2*t, 1.]))
         np.testing.assert_allclose(a, [2, 0, 0], atol=1e-10)
+
+    def test_callback_deadline(self):
+        observer = SimpleNamespace(now=1., sync=Mock())
+        observer.sync.sample.side_effect = [PairUnavailable(), 'received']
+        with patch('qualification.rclpy.spin_once',
+                   side_effect=lambda node: setattr(node, 'now', 1.01)):
+            self.assertEqual(Trial.measurements(observer), 'received')
+        observer.sync.sample.side_effect = [PairUnavailable(), 'too late']
+        with patch('qualification.rclpy.spin_once',
+                   side_effect=lambda node: setattr(node, 'now', 1.031)):
+            with self.assertRaises(PairUnavailable):
+                Trial.measurements(observer)
 
     def test_gait(self):
         self.assertEqual([smooth(t) for t in (-1, .5, 2)], [0., .5, 1.])

@@ -8,7 +8,7 @@ import numpy as np
 import rclpy
 from ros_gz_interfaces.msg import EntityWrench
 
-from alignment import Alignment
+from alignment import Alignment, PairUnavailable
 from experiment import Lab
 from gait import Gait
 from stride import COUNT, PERIOD, reference
@@ -31,7 +31,18 @@ class Trial(Lab):
         self.create_subscription(kind, topic, receive, 1)
 
     def measurements(self):
-        return self.sync.sample(self.now)
+        # A joint clock callback can run before the two bridge callbacks.
+        # Await delivery for up to two force periods, never reusing stale data.
+        deadline = self.now + .020
+        while True:
+            try:
+                return self.sync.sample(self.now)
+            except PairUnavailable:
+                if self.now >= deadline:
+                    raise
+                rclpy.spin_once(self)
+                if self.now > deadline:
+                    raise
 
     def calibrate(self):
         while not self.now:

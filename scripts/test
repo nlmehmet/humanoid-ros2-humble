@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.."
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export ROS_LOCALHOST_ONLY=1
+# Scope discovery to this launch, even if a previous server is still exiting.
+export IGN_PARTITION="joint_lab_$$"
+export GZ_PARTITION="$IGN_PARTITION"
 mode=${1:-single}
 probe=(scripts/measure.py "$mode")
 body=false
@@ -20,5 +23,17 @@ case "$mode" in
 esac
 setsid ros2 launch joint_lab simulate.launch.py leg:="$leg" humanoid:="$body" sense:="$sense" effort:="$effort" >simulation.log 2>&1 &
 pid=$!
-trap 'kill -TERM -- "-$pid" 2>/dev/null || true; tail -12 simulation.log' EXIT
+shutdown_launch() {
+    # setsid gives this test a dedicated process group. Bound shutdown, too.
+    for signal in INT TERM KILL; do
+        kill -s "$signal" -- "-$pid" 2>/dev/null || break
+        for attempt in {1..20}; do
+            kill -0 -- "-$pid" 2>/dev/null || break 2
+            sleep .1
+        done
+    done
+    wait "$pid" 2>/dev/null || true
+    tail -12 simulation.log
+}
+trap shutdown_launch EXIT
 timeout 360 python3 "${probe[@]}"
