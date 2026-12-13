@@ -21,3 +21,5 @@ Continue toward [GOALS.md](../GOALS.md) without awaiting routine milestone promp
 3960ffd batch complete — one walk pass, two synchronization aborts, three routine passes, 3/3 recovery at 2.4 N s and 0/3 at 3.2 N s. [Second batch](../evidence/3960ffd/summary.txt). Fresh build at 2c1ac52 passed five deterministic tests. Repeat the same campaign before release.
 
 2c1ac52 — CI 49137533205 passed and PR #6 merged as 3f1ec8b. First walk passed, second stopped on missing fresh pair in step seven. New hypothesis: the joint clock can advance before bridge callbacks. Allow two force periods of waiting for a valid pair before taking the pose snapshot, with the same age and skew constraints. Test a fresh batch after this change.
+
+[2c1ac52 results](../evidence/2c1ac52/summary.txt) — 2/3 walks and 2/3 routine sweeps passed. The third routine trial also stopped on synchronization. Three 2.4 N s recoveries and three 3.2 N s deadline misses. At ac166fe, run scripts/campaign in the clean /callback build. The six deterministic tests including both sides of the deadline passed with the 5093040 test file.
