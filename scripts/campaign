@@ -1,0 +1,36 @@
+#!/bin/bash
+# Run inside a built container. Each scripts/test invocation launches a new world.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=${1:?Supply an unused output directory}
+shift
+mkdir "$out"
+if (( $# == 0 )); then
+    set -- continuous routine high24 high32
+fi
+status=0
+for mode in "$@"; do
+    case "$mode" in
+        continuous|routine|high24|high32) ;;
+        *) exit 2 ;;
+    esac
+    for number in 1 2 3; do
+        stem="$out/$mode-$number"
+        echo "Starting $stem"
+        code=0
+        touch "$stem.start"
+        scripts/test "$mode" >"$stem.log" 2>&1 || code=$?
+        echo "$code" >"$stem.exit"
+        if [[ -s trial.csv && trial.csv -nt "$stem.start" ]]; then
+            gzip -nc trial.csv >"$stem.csv.gz"
+        fi
+        if [[ "$mode" == continuous && -s support.csv && support.csv -nt "$stem.start" ]]; then
+            gzip -nc support.csv >"$stem-support.csv.gz"
+        fi
+        echo "$stem exited $code"
+        if (( code )); then
+            status=1
+        fi
+    done
+done
+exit "$status"

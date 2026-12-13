@@ -58,6 +58,11 @@ class Lab(Node):
             self.q = np.array([positions[n] for n in self.names])
             self.now = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
 
+    def measurements(self):
+        contacts = {s: self.data[s+"_contact"] if self.now - self.arrival[s+"_contact"] < .05
+                    else Contacts() for s in ("left", "right")}
+        return contacts, self.data, None
+
     def tick(self):
         start = self.now
         while self.now < start + .02 or len(self.data) < 6 or not self.command.get_subscription_count():
@@ -65,9 +70,10 @@ class Lab(Node):
         poses = {p.child_frame_id: p.transform for p in self.data['pose'].transforms}
         if not poses.keys() >= set(self.table) | {'humanoid'}:
             raise RuntimeError('Incomplete link poses')
-        contacts = {s: self.data[s+"_contact"] if self.now - self.arrival[s+"_contact"] < .05
-                    else Contacts() for s in ("left", "right")}
-        root, com, feet, forces, polygon, cop = estimate(self.table, poses, contacts, self.data)
+        contacts, wrenches, dynamics = self.measurements()
+        root, com, feet, forces, polygon, cop = estimate(
+            self.table, poses, contacts, wrenches, dynamics)
+        self.polygon = polygon
         self.root, self.feet, self.loads = root, feet, forces[:, 2]
         self.com, self.cop, self.forces = com, cop, forces
         self.margin = margin(polygon, com)

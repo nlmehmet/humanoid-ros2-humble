@@ -4,7 +4,13 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
 import xacro
+from geometry_msgs.msg import WrenchStamped
+from ros_gz_interfaces.msg import Contacts, Contact
+
+from alignment import Alignment
+from stride import COUNT, PERIOD, plan
 from ament_index_python.packages import get_package_share_directory
 
 from gait import Gait, smooth
@@ -43,6 +49,44 @@ class Geometry(unittest.TestCase):
         self.assertAlmostEqual(margin(polygon, (0, 0)), .12)
         self.assertAlmostEqual(margin(polygon, (.14, 0)), -.02)
         self.assertTrue(math.isnan(margin(hull([(0, 0), (1, 0)]), (0, 0))))
+
+    def test_stride(self):
+        for i in range(COUNT):
+            shift, feet = plan((i+.5)*PERIOD)
+            self.assertAlmostEqual(shift, (-1)**i*.071)
+            self.assertAlmostEqual(feet[1-i%2][1], .043)
+            self.assertEqual(feet[i%2][1], 0.)
+            t = i*PERIOD
+            def point(x):
+                y, (left, right) = plan(x)
+                return np.array([y, *left, *right])
+            dt = .0001
+            np.testing.assert_allclose((point(t)-point(t-dt))/dt,
+                                       (point(t+dt)-point(t))/dt, atol=1e-5)
+        self.assertEqual(plan(COUNT*PERIOD)[1], [(0., 0.), (0., 0.)])
+
+    def test_alignment(self):
+        sync = Alignment()
+        for side, ms in zip(('left', 'right'), (90, 89)):
+            load = WrenchStamped()
+            load.header.stamp.nanosec = 100000000
+            sync.buffers[side].append(load)
+            contact = Contacts(contacts=[Contact()])
+            contact.header.stamp.nanosec = ms*1000000
+            sync.buffers[side+'_contact'].append(contact)
+        sync.sample(.11)
+        self.assertEqual(sync.paired, [1, 0])
+        newer = WrenchStamped()
+        newer.header.stamp.nanosec = 140000000
+        sync.buffers['left'].append(newer)
+        _, loads, _ = sync.sample(.15)
+        self.assertEqual(loads['left'].header.stamp.nanosec, 100000000)
+        with self.assertRaises(RuntimeError):
+            sync.sample(.2)
+        for t in (.1, .119, .14, .159, .18):
+            sync.time = t
+            a = sync.acceleration('left', np.array([t*t, 2*t, 1.]))
+        np.testing.assert_allclose(a, [2, 0, 0], atol=1e-10)
 
     def test_gait(self):
         self.assertEqual([smooth(t) for t in (-1, .5, 2)], [0., .5, 1.])
