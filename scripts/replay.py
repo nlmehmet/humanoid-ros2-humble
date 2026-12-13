@@ -22,6 +22,10 @@ def replay(directory, name, writer):
     elapsed = walk['time'][-1]-start['time']
     travel = walk['x'][-1]-start['x']
     rms = np.sqrt(np.mean(walk['rms']**2))
+    if not (travel >= .6 and travel/elapsed >= .03 and rms <= .08
+            and np.min(rows['z']) >= .53
+            and np.max(np.hypot(rows['pitch'], rows['roll'])) <= .15):
+        raise ValueError('Motion or tracking outside protocol')
     print(name, 'seconds, travel, speed, RMS, min z, max tilt',
           elapsed, travel, travel/elapsed, rms, min(rows['z']),
           np.hypot(rows['pitch'], rows['roll']).max())
@@ -52,8 +56,33 @@ def replay(directory, name, writer):
         swing = 'right' if i % 2 else 'left'
         height = w[swing+'_z']
         cleared = np.flatnonzero(height > .02)
-        if not len(cleared):
-            raise ValueError('No clearance')
+        stance = 'left' if i % 2 else 'right'
+        unloaded = ((height > .02) & (p['paired_'+swing[0]] == 0)
+                    & (w[stance+'_fz'] > 50) & (w[swing+'_fz'] < 5))
+        if not unloaded.any():
+            raise ValueError('Missing swing evidence')
+        both = (p['paired_l'] == 1) & (p['paired_r'] == 1)
+        low = np.maximum(abs(w['left_z']), abs(w['right_z'])) <= .002
+        for k in range(np.flatnonzero(unloaded)[0]+1, len(w)-5):
+            section = slice(k, k+6)
+            if not all(low[section]) or not any(both[section]):
+                continue
+            dt = np.diff(w['time'][section])
+            if not .099999 <= sum(dt) <= .15:
+                continue
+            def average(force):
+                f = force[section]
+                return np.dot(dt, f[1:]+f[:-1]) / (2*sum(dt))
+            if min(average(w['left_fz']), average(w['right_fz'])) >= 5:
+                break
+        else:
+            raise ValueError(f'Missing transfer on step {i}')
+        if i > 1:
+            anchor = pairs[pairs['step'] == i-1][-1]
+            offset = np.hypot(p[stance+'_x']-anchor[stance+'_x'],
+                              p[stance+'_y']-anchor[stance+'_y'])
+            if not np.max(offset) <= .01:
+                raise ValueError('Stance slip')
         instant = ((w['left_fz'] >= 5) & (w['right_fz'] >= 5)
                    & (p['paired_l'] == 1) & (p['paired_r'] == 1))
         # Report the final sample of each transfer interval, including braking.
