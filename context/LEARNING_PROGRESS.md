@@ -17,3 +17,5 @@ Release lab — Compare the transfer estimator in docs/release-protocol.md with 
 Release study — [13 Continuous stepping](../docs/lessons/13-continuous.md) derives the trajectory and force balance. The [workbook](../docs/study.md) links the earlier lessons to code and includes worked solutions. No learner completion or local GUI verification is implied.
 
 The release capstone can be checked against the measured 43/60 instantaneous bilateral transfers and 60/60 short-window transfers. See the release report for the limitations of pressure and support estimates. Owner study remains pending.
+
+[Graphical walk study](../evidence/local-v0.1.0/README.md) — Compare torso-fixed RViz articulation with world-frame Gazebo travel. Divide 1.77695 m by 50.295 simulated seconds and check the mean speed against the report. Explain why missing hull margins cannot be treated as zero.
