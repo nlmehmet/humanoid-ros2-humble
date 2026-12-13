@@ -4,7 +4,7 @@ An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, an
 
 ## Status
 
-Planning and environment verification. No robot simulation or controller tests have been completed in this repository yet.
+The [headless Gazebo Fortress control check](docs/lessons/humble-control.md) passed in Codex Cloud using the upstream cart demo. The first humanoid joint model is pending.
 
 ## Target environment
 
