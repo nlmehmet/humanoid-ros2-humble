@@ -1,0 +1,25 @@
+# ROS 2 generated files
+/build/
+/install/
+/log/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.vdi
+*.vmdk
+*.ova
+*.bag
+*.db3
+*.mcap
+.DS_Store
+Thumbs.db
