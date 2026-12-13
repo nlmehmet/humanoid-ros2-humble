@@ -23,3 +23,7 @@ For a rebuild use scripts/install and scripts/validate from the tag. Do not adva
 [2c1ac52 results](../evidence/2c1ac52/summary.txt) — 2/3 walks and 2/3 routine sweeps passed. The third routine trial also stopped on synchronization. Three 2.4 N s recoveries and three 3.2 N s deadline misses. At ac166fe, run scripts/campaign in the clean /callback build. The six deterministic tests including both sides of the deadline passed with the 5093040 test file.
 
 ac166fe first walk passed at 1.77097 m, then the second controller spawner timed out. Found an orphaned previous Gazebo process. Stopped this batch before any second-run observations. Use an init process, dedicated transport partitions and bounded shutdown before the next fresh campaign. [Partial evidence](../evidence/ac166fe/summary.txt).
+
+## Local graphical follow-up
+
+[Local evidence](../evidence/local-v0.1.0/README.md) for 2132c99cdb9d267054149d7a5cbd7036f5f20aa5 records a successful GUI run and replay of 20 transfers over 1.77695 m. The contact margin was undefined in 2,043 walking samples. Owner sign-off and any cleanup remain separate. Preserve the tagged baseline.
