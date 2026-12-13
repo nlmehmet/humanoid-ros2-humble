@@ -9,3 +9,5 @@ Fortress could not load gz_ros2_control-system when launched directly. Passing t
 The first whole-body spawn used identical joint and link names and produced no controller. Unique _joint names restored startup. A bilateral ankle roll test produced negligible torso roll and failed its minimum-lean check. Ankle pitch excited the intended torso motion and passed the same thresholds.
 
 Sole height alone gave false landings. Require loaded contact after re-centering. Negative transient reaction estimates require inertial compensation. The 3.2 N s stress trial failed recovery. See docs/gait-results.md.
+
+Release pilots 1–4 — Load switched feet between observations during near-ground transfer. See docs/release-protocol.md for observed values and the review of a six-observation integral. Keep zeros for absent matches and record instantaneous coincidence separately.
