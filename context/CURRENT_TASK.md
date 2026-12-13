@@ -17,3 +17,5 @@ Continue toward [GOALS.md](../GOALS.md) without awaiting routine milestone promp
 36ed6fb first batch complete — all three 20-step walks passed, 1.7645–1.7689 m in 50.294–50.309 s. The [summary](../evidence/36ed6fb/summary.txt) retains every exit including lost ankle synchronization and the three failed 3200 N pushes. The transfer table was reconstructed from matched CSV times. CI run 49136832924 passed 0255cf9. Repeat at 3960ffd.
 
 3960ffd first fresh walk aborted in static calibration with no fresh ankle pair. The queue depth of ten can hold about 100 ms at 100 Hz, longer than the freshness budget. Restore the original depth of one while retaining bounded stamped history in Alignment. Preserve the failed run. Requalify on clean launches.
+
+3960ffd batch complete — one walk pass, two synchronization aborts, three routine passes, 3/3 recovery at 2.4 N s and 0/3 at 3.2 N s. [Second batch](../evidence/3960ffd/summary.txt). Fresh build at 2c1ac52 passed five deterministic tests. Repeat the same campaign before release.
