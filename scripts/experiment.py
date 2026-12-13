@@ -158,7 +158,7 @@ class Lab(Node):
             settled = None
             while self.now - start < 2.25:
                 self.tick()
-                self.send(zero, duration=.035)
+                self.send(zero, duration=.30)
                 self.record(f'push{force:g}', zero)
                 peak = max(peak, abs(self.pitch - baseline))
                 if abs(self.pitch) > .01:
