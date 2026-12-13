@@ -4,7 +4,13 @@ cd "$(dirname "$0")/.."
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 export ROS_LOCALHOST_ONLY=1
-setsid ros2 launch joint_lab simulate.launch.py "$@" >simulation.log 2>&1 &
+mode=${1:-single}
+case "$mode" in
+    single) leg=false ;;
+    leg) leg=true ;;
+    *) exit 2 ;;
+esac
+setsid ros2 launch joint_lab simulate.launch.py leg:="$leg" >simulation.log 2>&1 &
 pid=$!
 trap 'kill -TERM -- "-$pid" 2>/dev/null || true; tail -12 simulation.log' EXIT
-timeout 90 python3 scripts/measure.py
+timeout 90 python3 scripts/measure.py "$mode"

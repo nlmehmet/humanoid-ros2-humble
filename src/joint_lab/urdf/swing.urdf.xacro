@@ -1,4 +1,5 @@
 <robot name="swing" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="leg" default="false"/>
   <xacro:macro name="body" params="name x y z m offset color">
     <link name="${name}">
       <visual>
@@ -32,6 +33,16 @@
     <limit lower="-1" upper="1" velocity="2" effort="5"/>
     <dynamics damping="0.05"/>
   </joint>
+  <xacro:if value="$(arg leg)">
+    <xacro:body name="shin" x="0.04" y="0.04" z="0.30" m="0.6" offset="-0.15" color="0.1 0.5 0.8 1"/>
+    <joint name="knee" type="revolute">
+      <parent link="arm"/><child link="shin"/>
+      <origin xyz="0 0 -0.30"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="0" upper="2" velocity="2" effort="5"/>
+      <dynamics damping="0.05"/>
+    </joint>
+  </xacro:if>
   <ros2_control name="SwingSystem" type="system">
     <hardware><plugin>gz_ros2_control/GazeboSimSystem</plugin></hardware>
     <joint name="pitch">
@@ -41,10 +52,24 @@
       <state_interface name="position"><param name="initial_value">0</param></state_interface>
       <state_interface name="velocity"/>
     </joint>
+    <xacro:if value="$(arg leg)">
+      <joint name="knee">
+        <command_interface name="position">
+          <param name="min">0</param><param name="max">2</param>
+        </command_interface>
+        <state_interface name="position"><param name="initial_value">0</param></state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:if>
   </ros2_control>
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-      <parameters>$(find joint_lab)/config/control.yaml</parameters>
+      <xacro:unless value="$(arg leg)">
+        <parameters>$(find joint_lab)/config/control.yaml</parameters>
+      </xacro:unless>
+      <xacro:if value="$(arg leg)">
+        <parameters>$(find joint_lab)/config/leg.yaml</parameters>
+      </xacro:if>
     </plugin>
   </gazebo>
 </robot>
