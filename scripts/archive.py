@@ -45,6 +45,7 @@ def archive(source, target):
                 elif line in ('RuntimeError: Impulse outside recovery contract',
                               'RuntimeError: Ankle samples out of sync',
                               'RuntimeError: No fresh synchronized ankle pair',
+                              'alignment.PairUnavailable: No fresh synchronized ankle pair',
                               'RuntimeError: Support transition failed'):
                     print(line, file=stream)
 
