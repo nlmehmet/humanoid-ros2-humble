@@ -1,3 +1,12 @@
+# AI branch checkpoint · standing balance
+
+Branch `feature/ai-locomotion` starts at main `49c1a88`. The classical Gazebo pipeline is unchanged. See the [protocol and commands](../docs/AI_ROADMAP.md), [trial table](../evidence/ai-balance.csv) and [lesson](../docs/lessons/15-ai-balance.md).
+
+- Cloud Debian 13, Python 3.12.14, CPU. Training code `6bbb084` ran 32,768 steps for each of seeds 7, 17 and 27. Evaluation `950493d` added the sagittal pitch trim baseline. Fixed, trim and PPO settled in 14, 12 and 18–19 of the same 20 randomized trials. All controllers failed both 4.8 N s grid cases. The learned correction introduced a small quiet-stance bias. Checkpoints stay local.
+- From a clean checkout of `950493d`, `python -m unittest ai.test_balance -v` passed all six tests. Retraining seed 17 and evaluating it alongside fixed and trim reproduced all 93 corresponding CSV rows byte for byte. `python scripts/leg.py` passed 361 round trips and four rejection cases. For each of `36ed6fb` and `43bce33`, `python scripts/replay.py evidence/<revision> replay.csv` followed by `diff -q replay.csv evidence/<revision>/transfers.csv` matched.
+- The cloud command `timeout 420 scripts/install` reached the time limit while fetching the ROS image. No new cloud Fortress result from this checkout. Use the pull request checks for the separate ROS regression suite.
+- Next compare policies with and without world velocity, varying pulse time and including quiet episodes. Keep the existing limits. Test independent force measurements before feedback from pressure estimates. No learned walking or ROS inference yet.
+
 # Cloud release checkpoint · v0.1.0
 
 Read the [report](../docs/release.md), [evidence](../evidence/43bce33/summary.txt), [reproduction and owner checklist](../docs/handoff.md) and [study guide](../docs/study.md). Release status, exact merge hash and final CI belong on the [GitHub release](https://github.com/nlmehmet/humanoid-ros2-humble/releases/tag/v0.1.0).
