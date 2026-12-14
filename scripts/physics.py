@@ -9,8 +9,11 @@ import numpy as np
 import xacro
 from motions import command, DURATION, LEVELS
 
+# Optional leg design experiment, in radians. Never change the stock URDF.
+FLEX_LIMITS = {"thigh": (-2.45, 1.0), "shin": (0.0, 2.75), "ankle": (-1.4, 1.0)}
 
-def build(mode):
+
+def build(mode, flex=False):
     folder = Path(__file__).resolve().parents[1] / "src/joint_lab/urdf"
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "robot.xacro"
@@ -27,6 +30,12 @@ def build(mode):
                 '<joint name="base" type="floating"><parent link="world"/><child link="torso"/></joint>'
             )
         )
+        if flex:
+            for side in ("left", "right"):
+                for part, (lo, hi) in FLEX_LIMITS.items():
+                    limit = root.find(f"joint[@name='{side}_{part}_joint']/limit")
+                    limit.set("lower", str(lo))
+                    limit.set("upper", str(hi))
         model = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         xml = str(path.with_suffix(".xml"))
         mj.mj_saveLastXML(xml, model)
@@ -69,8 +78,34 @@ def build(mode):
     return mj.MjModel.from_xml_string(ET.tostring(tree.getroot(), encoding="unicode"))
 
 
-def trial(mode):
-    m = build(mode)
+# Optimized sagittal poses: shoulder, elbow, hip, knee, ankle.
+# Raise the trunk, plant the feet, then extend both legs.
+FLEX_FRAMES = [
+    [-0.48613, -0.78533, -0.09679, 0.0, -1.4],
+    [0.28272, -2.0, -1.71066, 0.49666, -1.4],
+    [0.81318, -1.82224, -1.78196, 0.23085, 0.27183],
+    [0.64477, 0.0, -2.27063, 2.75, 1.0],
+    [0.28381, -0.40926, -2.45, 2.75, -0.62586],
+    [0.66759, -0.12814, -1.34037, 1.77878, -0.76525],
+    [-0.37456, -0.04975, -0.16669, 0.25397, -0.06976],
+    [0.0, 0.0, -0.41114, 0.82228, -0.41114],
+]
+
+
+def flex_recovery(names, t):
+    q = command(names, "recover", 0.0)
+    phase = min(max(t / 0.64, 0), len(FLEX_FRAMES))
+    k = min(int(phase), len(FLEX_FRAMES) - 1)
+    for side in ("left", "right"):
+        for j, part in enumerate(("shoulder", "forearm", "thigh", "shin", "ankle")):
+            idx = names.index(f"{side}_{part}_joint")
+            start = q[idx] if k == 0 else FLEX_FRAMES[k - 1][j]
+            q[idx] = start + (FLEX_FRAMES[k][j] - start) * (phase - k)
+    return q
+
+
+def trial(mode, flex=False):
+    m = build(mode, flex)
     d = mj.MjData(m)
     names = [m.joint(i).name for i in range(1, m.njnt)]
     d.qpos[2] = 0.611
@@ -83,7 +118,11 @@ def trial(mode):
     speed = 0.0
     for i in range(int((DURATION[mode] + 2) * 1000)):
         t = i * 0.001 - 1
-        ref = command(names, mode, t)
+        ref = (
+            flex_recovery(names, t)
+            if flex and mode == "recover"
+            else command(names, mode, t)
+        )
         if i % 10 == 0:
             if np.any(ref < m.jnt_range[1:, 0]) or np.any(ref > m.jnt_range[1:, 1]):
                 raise ValueError(f"{mode} out of joint range at {t}")
@@ -131,8 +170,8 @@ def trial(mode):
     return a, names, speed
 
 
-def metrics(mode):
-    a, names, speed = trial(mode)
+def metrics(mode, flex=False):
+    a, names, speed = trial(mode, flex)
     a = a[a[:, 0] >= 0]
     t, x, y, z, _, up, c = a[-1, :7]
     yaw = np.degrees(np.unwrap(a[:, 4])[-1])
@@ -173,7 +212,7 @@ def metrics(mode):
         )
         goal = (
             synced
-            and direction * x > {"forward": 1.5, "backward": 0.5, "dynamic": 0.8}[mode]
+            and direction * x > {"forward": 1.5, "backward": 0.5, "dynamic": 1.2}[mode]
             and min(left, right)
             >= int(DURATION[mode] / (0.75 if mode == "dynamic" else PERIOD) / 2)
         )
@@ -216,13 +255,21 @@ def metrics(mode):
             "Small hop, peak lower sole height (mm)",
             round(float(max(a[:, -2]) * 1000), 2),
         )
-        goal = flight >= 1 and max(a[:, -2]) > 0.003 and abs(x) < 0.05
+        goal = flight >= 1 and max(a[:, -2]) > 0.006 and abs(x) < 0.05
     elif mode == "recover":
-        goal = z > 0.59
+        print(
+            "Final torso tilt from upright (deg)",
+            round(float(np.degrees(np.arccos(np.clip(up, -1, 1)))), 2),
+        )
+        goal = z > 0.59 and np.min(a[-300:, 5]) > 0.98 and np.min(a[-300:, 3]) > 0.59
     else:
         print("Peak running clearance (mm)", round(float(max(a[:, -2]) * 1000), 2))
         goal = (
-            flight >= 4 and min(left, right) >= 3 and x > 0.5 and max(a[:, -2]) > 0.003
+            flight >= 6
+            and min(left, right) >= 3
+            and x > 0.70
+            and abs(y) < 0.06
+            and max(a[:, -2]) > 0.006
         )
     print(
         f'{mode:9} {("OK" if stable and goal else "FAIL"):4} {t:5.2f} {x:7.3f} {y:7.3f} {z:6.3f} {yaw:7.2f} {left:3} {right:3} {flight:3} {speed:6.2f}',
@@ -243,5 +290,10 @@ if __name__ == "__main__":
     import sys
 
     print("Mode      Task  End_s    X_m     Y_m    Z_m Yaw_deg   L   R Air rad/s")
-    results = [metrics(mode) for mode in sys.argv[1:] or DURATION]
+    args = sys.argv[1:]
+    flex = "--flex" in args
+    if flex:
+        args.remove("--flex")
+    print("Model", "experimental extended leg ranges" if flex else "original URDF")
+    results = [metrics(mode, flex) for mode in args or DURATION]
     sys.exit(0 if all(results) else 1)

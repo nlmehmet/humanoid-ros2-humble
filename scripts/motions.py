@@ -16,7 +16,7 @@ DURATION = dict(
     wave=6,
     stairs=16,
     uneven=24,
-    recover=6,
+    recover=12,
     run=4,
     jump=3,
     dynamic=9,
@@ -63,46 +63,64 @@ def command(names, mode, t):
         for side, (x, lift) in zip(SIDES, feet):
             if mode == "dynamic":
                 shift = 0.05 * sin(pi * phase)
-                lift *= 0.55
+                x *= 1.45
+                lift *= 0.42
             leg(side, direction * x, -shift, 0.55 - lift)
         arms(phase, smooth(phase) * smooth(duration / period - phase), direction)
     elif mode in ("squat", "wave", "jump", "recover"):
         depth = 0.13 * pulse(t, 0, 2.5, 5) if mode == "squat" else 0
         if mode == "jump":
             depth = (
-                0.06 * pulse(t, 0, 1, 1.19)
-                - 0.03 * pulse(t, 1.09, 1.19, 1.48)
-                + 0.06 * pulse(t, 1.26, 1.5, 2.6)
+                0.105 * pulse(t, 0, 1, 1.19)
+                - 0.045 * pulse(t, 1.09, 1.19, 1.55)
+                + 0.06 * pulse(t, 1.42, 1.58, 2.6)
             )
         for side, s in zip(SIDES, (1, -1)):
             leg(side, 0, 0, 0.55 - depth)
             if mode == "jump":
-                leg(side, -0.04 * pulse(t, 0, 1, 1.2), 0, 0.55 - depth)
+                leg(side, -0.06 * pulse(t, 0, 1, 1.2), 0, 0.55 - depth)
             if mode == "wave":
                 a = smooth(t / 1.4) * smooth((6 - t) / 1.4)
                 setq(side + "_shoulder", -0.92 * a)
                 setq(side + "_forearm", -1.93 * a)
                 setq(side + "_upper_arm", s * a * (0.46 + 0.29 * sin(2 * pi * t)))
             if mode == "recover":
-                # Supine roll-up attempt: tuck, brace, extend.
-                a = smooth(t / 2) * smooth((6 - t) / 3)
-                setq(side + "_shoulder", 0.95 * a)
-                setq(side + "_forearm", -1.3 * a)
-                setq(side + "_thigh", -0.411 - 0.57 * a)
-                setq(side + "_shin", 0.822 + 1.13 * a)
-                setq(side + "_ankle", -0.411 - 0.55 * a)
+                # Roll the trunk up and brace with both forearms. Hold the
+                # supported seat if the feet cannot take the load.
+                parts = (
+                    "shoulder",
+                    "upper_arm",
+                    "forearm",
+                    "hip_roll",
+                    "thigh",
+                    "shin",
+                    "ankle",
+                    "foot",
+                )
+                frames = (
+                    tuple(q[side + "_" + part + "_joint"] for part in parts),
+                    (-0.90, 0.12, 0, 0.10, -1, 0, -0.60, 0),
+                    (0.70, 0.12, -1.70, 0.10, -1, 0, -0.70, 0),
+                    (0.45, 0.12, -0.40, 0.70, -1, 0, -1, 0.60),
+                    (0.20, 0.12, 0, 1, -1, 0, -1, 1),
+                )
+                phase = min(t / 0.6, len(frames) - 1)
+                k = min(int(phase), len(frames) - 2)
+                for part, lo, hi in zip(parts, frames[k], frames[k + 1]):
+                    sign = s if part in ("upper_arm", "hip_roll", "foot") else 1
+                    setq(side + "_" + part, sign * (lo + (hi - lo) * (phase - k)))
     elif mode == "run":
         a = smooth(t / 0.5) * smooth((4 - t) / 0.5)
         for side, s in zip(SIDES, (1, -1)):
             phase = pi * t / 0.32
             leg(
                 side,
-                -0.032 * a * s * cos(phase),
+                -0.05 * a * s * cos(phase),
                 0.024 * a * sin(phase),
                 0.55
                 + a
                 * (
-                    -0.04 + 0.012 * cos(2 * phase) - 0.027 * max(0, s * sin(phase)) ** 2
+                    -0.04 + 0.014 * cos(2 * phase) - 0.022 * max(0, s * sin(phase)) ** 2
                 ),
             )
         arms(t / 0.32, a)
