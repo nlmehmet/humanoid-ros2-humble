@@ -60,3 +60,7 @@ Study [the ROS graph](docs/lessons/01-graph.md), [mechanics](docs/lessons/02-mec
 Do not publish secrets, private logs, personal machine identifiers, or unlicensed third-party assets. A public repository is not an open-source license; licensing will be decided separately before redistribution.
 
 Keep the source, required assets, and reproducibility documentation in Git. Exclude generated build output. Before final local cleanup, verify that a fresh clone can reproduce the project.
+
+## Whole-body experiments
+
+[Motion tests and limitations](docs/lessons/13-whole-body.md) cover synchronized shoulders and neck, directional stepping, turns, gestures, low steps, uneven surfaces, running and a small hop. Supine recovery fails. The new results use MuJoCo. Gazebo validation remains pending.

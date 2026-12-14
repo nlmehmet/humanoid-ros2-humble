@@ -27,3 +27,7 @@ ac166fe first walk passed at 1.77097 m, then the second controller spawner timed
 ## Local graphical follow-up
 
 [Local evidence](../evidence/local-v0.1.0/README.md) for 2132c99cdb9d267054149d7a5cbd7036f5f20aa5 records a successful GUI run and replay of 20 transfers over 1.77695 m. The contact margin was undefined in 2,043 walking samples. Owner sign-off and any cleanup remain separate. Preserve the tagged baseline.
+
+## Experimental whole-body branch
+
+Source ce430df passed 13 of 14 headless MuJoCo motion checks on Debian 13. Supine recovery failed. See [lesson 13](../docs/lessons/13-whole-body.md) for reproduction, scope and next experiments. The optional Gazebo wholebody path is unverified.
