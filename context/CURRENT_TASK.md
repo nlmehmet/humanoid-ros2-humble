@@ -31,3 +31,7 @@ ac166fe first walk passed at 1.77097 m, then the second controller spawner timed
 ## Experimental whole-body branch
 
 Source ce430df passed 13 of 14 headless MuJoCo motion checks on Debian 13. Supine recovery failed. See [lesson 13](../docs/lessons/13-whole-body.md) for reproduction, scope and next experiments. The optional Gazebo wholebody path is unverified.
+
+## Mobility retest
+
+Source 8aaaa72 improved running, hop clearance and dynamic travel. Two complete headless runs each gave stock 13/14 and experimental 14/14. Stock recovery sits up only. See [lesson 14](../docs/lessons/14-mobility.md) for overlap measurements and the remaining collision, geometry and Gazebo work.

@@ -63,4 +63,4 @@ Keep the source, required assets, and reproducibility documentation in Git. Excl
 
 ## Whole-body experiments
 
-[Motion tests and limitations](docs/lessons/13-whole-body.md) cover synchronized shoulders and neck, directional stepping, turns, gestures, low steps, uneven surfaces, running and a small hop. Supine recovery fails. The new results use MuJoCo. Gazebo validation remains pending.
+[Motion tests and limitations](docs/lessons/13-whole-body.md) cover synchronized shoulders and neck, directional stepping, turns, gestures, low steps, uneven surfaces, running and a small hop. [Supine recovery](docs/lessons/14-mobility.md) reaches a supported seat on the original model and standing only with experimental extended joint ranges. The new results use MuJoCo. Gazebo validation remains pending.
