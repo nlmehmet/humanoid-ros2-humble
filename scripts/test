@@ -17,7 +17,7 @@ case "$mode" in
     leg) leg=true ;;
     humanoid) leg=false; body=true; probe=(scripts/walk.py) ;;
     effort) leg=false; effort=true; probe=(scripts/effort.py) ;;
-    continuous|routine|high24|high32) leg=false; body=true; sense=true; probe=(-u scripts/qualification.py "$mode") ;;
+    wholebody|continuous|routine|high24|high32) leg=false; body=true; sense=true; probe=(-u scripts/qualification.py "$mode") ;;
     gait|push|stress) leg=false; body=true; sense=true; probe=(scripts/experiment.py "$mode") ;;
     *) exit 2 ;;
 esac

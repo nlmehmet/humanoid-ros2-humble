@@ -99,7 +99,7 @@ class Trial(Lab):
             if not passed:
                 raise RuntimeError('Impulse outside recovery contract')
 
-    def walk(self):
+    def walk(self, reference=reference):
         self.phase(Gait().transition('bend', 2., (0., .55, 0., 0.)))
         start = self.now
         initial = self.root[0]
@@ -157,7 +157,10 @@ if __name__ == '__main__':
         trial = Trial(stream, extra)
         trial.calibrate()
         cases = {'routine': [200, 400, 800, 1600], 'high24': [2400], 'high32': [3200]}
-        if sys.argv[1] == 'continuous':
+        if sys.argv[1] == 'wholebody':
+            from motions import command
+            trial.walk(lambda names, t: command(names, 'forward', t))
+        elif sys.argv[1] == 'continuous':
             trial.walk()
         else:
             trial.pulses(cases[sys.argv[1]])
