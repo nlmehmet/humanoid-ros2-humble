@@ -2,15 +2,21 @@
 
 An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, and context engineering. The goal is to understand and build a simulated humanoid incrementally, from a single controlled joint to bipedal locomotion.
 
+## Integrated humanoid
+
+[Build and run the combined walk](docs/integrated.md) with ROS 2 Humble and Gazebo Fortress. The v0.1.0 planner drives the legs, a whole-body reference coordinates the upper body, a trained PPO policy adjusts ankle feedback, and the wrench observer records foot loads. Local graphical replay verified 20 transfers over 1.774 m. Many support margins were undefined. The report details the measurement limits.
+
+[Whole-body movement](docs/lessons/13-whole-body.md) | [Mobility and recovery](docs/lessons/14-mobility.md) | [Ankle wrench tests](docs/lessons/14-wrench-validation.md)
+
 ## AI branch · balance and assisted walking
 
 [Watch the replay and reproduce the experiment](docs/ai-walking.md) · [Walking results](evidence/ai-walk/summary.csv) · [Standing study](docs/AI_ROADMAP.md)
 
-In MuJoCo, two PPO policies adjusted the ankles during a planned 20-step walk. Both completed all three trials, including forward and backward pushes. Compared with classical feedback, peak tilt fell by about 7–19% while nominal joint tracking error increased slightly. The ROS 2 controller remains separate.
+In MuJoCo, two PPO policies adjusted the ankles during a planned 20-step walk. Both completed all three trials, including forward and backward pushes. Compared with classical feedback, peak tilt fell by about 7–19% while nominal joint tracking error increased slightly. The integrated mode above tests a smaller residual in Gazebo. The original classical ROS 2 mode remains available.
 
 ## v0.1.0 · Cloud simulation
 
-Three consecutive launches completed 20 alternating steps each. Measured forward travel was 1.764–1.770 m in about 50.3 simulated seconds. The floating base moves continuously with IMU feedback. The evidence supports slow classical stepping with quasi-static characteristics. Dynamic walking and local graphical verification remain open.
+Three consecutive launches completed 20 alternating steps each. Measured forward travel was 1.764–1.770 m in about 50.3 simulated seconds. The floating base moves continuously with IMU feedback. The evidence supports slow classical stepping with quasi-static characteristics. A [local GUI run](evidence/local-v0.1.0/README.md) subsequently verified the release walk. Dynamic walking remains open.
 
 [Engineering report](docs/release.md) · [Rebuild and GUI commands](docs/handoff.md) · [Study guide with solutions](docs/study.md) · [Numeric evidence](evidence/43bce33/summary.txt)
 
@@ -53,7 +59,7 @@ Read [AGENTS.md](AGENTS.md) and [context/CURRENT_TASK.md](context/CURRENT_TASK.m
 For a local checkout:
 
 ```bash
-git clone https://github.com/nlmehmet/humanoid-ros2-humble.git
+git clone --branch feature/integrated-humanoid https://github.com/nlmehmet/humanoid-ros2-humble.git
 cd humanoid-ros2-humble
 ```
 

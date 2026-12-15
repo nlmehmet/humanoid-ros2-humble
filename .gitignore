@@ -34,3 +34,9 @@ Thumbs.db
 
 # Local policy checkpoints and training logs
 /ai-runs/
+
+# Integrated simulation runs and local model exports
+/integrated-runs/
+/motion.csv
+*.npz
+policy.zip

@@ -91,10 +91,14 @@ class Lab(Node):
             if self.now - self.arrival[key] > .25:
                 raise RuntimeError(('stale', key))
 
-    def send(self, reference, duration=.15):
+    def ankle_feedback(self):
         gyro = self.data['imu'].angular_velocity
         correction = np.clip(.15*self.pitch + .003*gyro.y, -.04, .04)
         roll = np.clip(.08*self.roll + .002*gyro.x, -.04, .04)
+        return correction, roll
+
+    def send(self, reference, duration=.15):
+        correction, roll = self.ankle_feedback()
         target = list(reference)
         for side in ('left', 'right'):
             target[self.names.index(side+'_ankle_joint')] += float(correction)

@@ -23,3 +23,7 @@ The release capstone can be checked against the measured 43/60 instantaneous bil
 [15 · Learning an ankle correction](../docs/lessons/15-ai-balance.md) covers the observation, action limits, PPO reward and the difference between staying upright and settling. The exercise uses measured +4 N s trials. Lesson 14 lives on the separate wrench-validation branch.
 
 [16 · Residual walking](../docs/lessons/16-residual-walking.md) covers the controller inputs, contact checks and the difference between lower peak tilt and faster travel. Compare the trial CSV with the measured MuJoCo replay.
+
+Wrench validation — [14 Checking the ankle wrench](../docs/lessons/14-wrench-validation.md) compares the observer with an analytic load on a tilted accelerating foot and explains how load weighting and contact state affect the pressure centre.
+
+[Integrated walk](../docs/integrated.md) connects gait timing, measured joint ranges, learned corrections and foot loads. Compare motion.csv with support.csv. Explain why completing every transfer can coexist with missing support margins and why replay alone cannot validate the force observer.

@@ -1,0 +1,83 @@
+#!/bin/bash
+# Run one new local simulation per invocation, with independent logs.
+set -eo pipefail
+lab=$(cd "$(dirname "$0")/.." && pwd)
+actor=$(realpath -e "${1:?Supply the exported actor.npz}")
+results=${2:-"$lab/integrated-runs"}
+mode=${3:-gui}
+case "$mode" in
+  gui) graphical=true ;;
+  headless) graphical=false ;;
+  *) echo 'Select gui or headless'; exit 2 ;;
+esac
+mkdir -p "$results"
+run=$(mktemp -d "$results/$mode-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+run=$(realpath "$run")
+export ROS_LOCALHOST_ONLY=1 PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=3
+source /opt/ros/humble/setup.bash
+source "$lab/install/setup.bash"
+test "$(ros2 pkg prefix joint_lab)" = "$lab/install/joint_lab"
+cd "$run"
+echo "Integrated humanoid | $run"
+export ROS_DOMAIN_ID=$((20 + $$ % 75))
+export IGN_PARTITION="walk-$$" GZ_PARTITION="walk-$$"
+export ROS_LOG_DIR="$run/ros"
+git -C "$lab" rev-parse HEAD > version.txt
+git -C "$lab" status --short >>version.txt
+git -C "$lab" ls-files --stage scripts >>version.txt
+sha256sum "$actor" | cut -d' ' -f1 >> version.txt
+(cd "$lab" && sha256sum scripts/*.py) > source.txt
+echo "Waiting for Gazebo and ROS 2 control."
+setsid ros2 launch joint_lab simulate.launch.py humanoid:=true sense:=true gui:="$graphical" >gui.log 2>&1 &
+gui=$!
+cleanup() {
+  rc=$?
+  trap - EXIT INT TERM
+  set +e
+  for sig in INT TERM KILL; do
+    kill -s "$sig" -- "-$gui" 2>/dev/null || break
+    for _ in {1..30}; do kill -0 -- "-$gui" 2>/dev/null || break 2; sleep .2; done
+  done
+  wait "$gui" 2>/dev/null
+  timeout 6 ros2 daemon stop >/dev/null 2>&1 || true
+  echo "$rc" > exit-code.txt
+  if [ "$rc" -ne 0 ]; then tail -18 gui.log; fi
+  echo "Results in $run"
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+for i in {1..90}; do
+  if ! kill -0 "$gui" 2>/dev/null; then exit 1; fi
+  if grep -Eqi 'activated.*body_controller' gui.log; then break; fi
+  sleep 1
+done
+timeout 20 ros2 control list_controllers 2>&1 | tee controllers.txt
+for c in joint_state_broadcaster body_controller; do
+  grep -E "$c.*active" controllers.txt | grep -vq 'inactive' || { echo "$c is not active"; exit 1; }
+done
+if [ "$graphical" = true ]; then
+  if command -v xwininfo >/dev/null; then
+    xwininfo -root -tree | grep -iE 'gazebo|rviz|ignition' > windows.txt || true
+  fi
+  echo "Walking starts in 8 seconds. Leave the simulation running."
+  sleep 8
+fi
+timeout -k 10 360 python3 -u "$lab/scripts/integrated.py" "$actor" 2>&1 | tee walk.log
+gzip -c trial.csv > continuous-1.csv.gz
+gzip -c support.csv > continuous-1-support.csv.gz
+PYTHONPATH="$lab/scripts:$PYTHONPATH" python3 - <<'PY' 2>&1 | tee replay.log
+from pathlib import Path
+import csv, replay
+with open("transfers.csv", "x") as out:
+    table = csv.writer(out)
+    table.writerow("run step swing instant_samples time lift com_x com_y margin cop_x cop_y cp_x cp_y vx vy px py".split())
+    replay.replay(Path("."), "continuous-1", table)
+with open("transfers.csv") as stream:
+    steps = list(csv.DictReader(stream))
+assert [int(s['step']) for s in steps] == list(range(1,21))
+print("PASS: all 20 steps verified by offline replay.")
+PY
+python3 "$lab/scripts/force_report.py" "$run" "$run"
+if [ "$graphical" = true ]; then echo "Walk complete. Closing shortly."; sleep 8; fi

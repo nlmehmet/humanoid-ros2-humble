@@ -1,3 +1,11 @@
+# Integrated simulation checkpoint
+
+The integration combines v0.1.0 (2132c99) through its descendants, AI locomotion (b196204), whole-body motion (6138b12) and wrench validation (a4b8096). [Commands, results and limits](../docs/integrated.md) describe the local Ubuntu 22.04 run of the merged source before committing. Earlier branch checkpoints follow for historical context.
+
+- Local build and tests passed with scripts/build, scripts/check_geometry.py, scripts/leg.py, scripts/check_wrenches.py and scripts/check_actor.py. Both archived transfer tables reproduced with scripts/replay.py.
+- In the AI environment, 11 unit tests passed and the twelve walking trials reproduced 240 validated steps. In the separate motion environment, scripts/physics.py matched the reference 13/14 with stock joint limits and 14/14 with --flex. The floor recovery requires experimental joint limits and omits self-contact.
+- Both headless and graphical walks completed 20 transfers using the seed 27 policy. Next compare paired runs with and without the learned correction, then investigate negative load estimates and contact geometry gaps before making stability claims.
+
 # AI branch checkpoint · assisted walking
 
 On `feature/ai-locomotion`, [protocol](../docs/ai-walk-protocol.md) at `c38c7fd` preceded tuning. Timed standing at `bd400d0` settled in 28/30 cases without world velocity and 29/30 with it. The two quiet cases still showed slight tilt.
@@ -44,3 +52,15 @@ ac166fe first walk passed at 1.77097 m, then the second controller spawner timed
 ## Local graphical follow-up
 
 [Local evidence](../evidence/local-v0.1.0/README.md) for 2132c99cdb9d267054149d7a5cbd7036f5f20aa5 records a successful GUI run and replay of 20 transfers over 1.77695 m. The contact margin was undefined in 2,043 walking samples. Owner sign-off and any cleanup remain separate. Preserve the tagged baseline.
+
+## Experimental whole-body branch
+
+Source ce430df passed 13 of 14 headless MuJoCo motion checks on Debian 13. Supine recovery failed. See [lesson 13](../docs/lessons/13-whole-body.md) for reproduction, scope and next experiments. The optional Gazebo wholebody path is unverified.
+
+## Mobility retest
+
+Source 8aaaa72 improved running, hop clearance and dynamic travel. Two complete headless runs each gave stock 13/14 and experimental 14/14. Stock recovery sits up only. See [lesson 14](../docs/lessons/14-mobility.md) for overlap measurements and the remaining collision, geometry and Gazebo work.
+
+## Wrench validation branch
+
+Started `feature/humanoid-wrench-validation` from `2132c99`. On Debian Cloud, `python3 scripts/check_wrenches.py` passed four analytic cases. `scripts/replay.py` reproduced the `36ed6fb` and `43bce33` transfer tables. The [lesson](../docs/lessons/14-wrench-validation.md) records the reference loads and the remaining need for independently recorded simulator forces and moments.

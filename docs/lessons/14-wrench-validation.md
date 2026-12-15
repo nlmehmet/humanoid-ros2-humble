@@ -1,0 +1,9 @@
+# 14 · Checking the ankle wrench against known loads
+
+The [observer](../../scripts/observations.py) converts each ankle wrench from the foot frame to the world frame, then estimates the ground reaction. The origin for the reported moment is the world origin. A flat support plane at world `z = 0` gives the pressure estimate `(-My/Fz, Mx/Fz)` when `Fz > 5 N`.
+
+For foot mass `m`, world acceleration `a` and upward unit vector `ez`, the compensation force is `c = m(a + 9.81 ez)`. With ankle position `A`, foot centre of mass `C` and foot-to-world rotation `R`, force balance gives `F = R f + c` and moment balance gives `M = R τ + A × (R f) + C × c`. Here `f` and `τ` are the ankle sensor force and torque. This model includes translational acceleration and omits angular inertia.
+
+The [analytic checks](../../scripts/check_wrenches.py) include a tilted accelerating foot, two loads on the support plane, one airborne foot and the minimum-load threshold. For the tilted case, start with a ground force of `(6, −3, 30) N` applied at `(1.15, 1.94, 0) m` and an additional yaw torque of `1.2 N m`. The cross product gives the expected world moment `(58.2, −34.5, −13.89) N m`. Bringing the sensor readings back to this result exercises both rotation and the lever arms. The bilateral case checks that `30 N` and `70 N` at `(1.2, −0.1) m` and `(0.8, 0.1) m` give a pressure centre of `(0.92, 0.04) m`.
+
+In the Humble development image, run `python3 scripts/check_wrenches.py`. The checks also run as part of `scripts/validate`. On Debian Cloud, the four analytic cases passed. Replaying the archived `36ed6fb` and `43bce33` data reproduced both transfer tables byte for byte. The replay reads recorded estimates and independently checks the transfer decision. A separate Gazebo reference for the ground reaction would be needed to measure estimator error on new gait data.

@@ -1,0 +1,24 @@
+Mode      Task  End_s    X_m     Y_m    Z_m Yaw_deg   L   R Air rad/s
+Model experimental extended leg ranges
+Mid-swing support matches 20 of 20
+forward   OK   50.99   1.685  -0.003  0.609    0.31  19  19   0   1.17
+Measured peak-to-peak degrees {'left_shoulder': 21.75, 'right_shoulder': 21.75, 'neck_yaw': 6.3, 'head': 3.21}
+Mid-swing support matches 8 of 8
+backward  OK   20.99  -0.579   0.001  0.609   -0.16   8   7   0   1.18
+left      OK   15.99   0.012   0.170  0.609   -0.38   3   6   0   1.00
+right     OK   15.99   0.012  -0.170  0.609    0.38   6   3   0   1.00
+turn90    OK   30.99   0.007   0.008  0.609   89.13   6   6   0   0.94
+turn180   OK   60.99  -0.000   0.016  0.609  178.25  12  12   0   0.94
+squat     OK    5.99  -0.000  -0.000  0.609    0.00   0   0   0   0.57
+wave      OK    6.99  -0.001  -0.000  0.609    0.00   0   0   0   2.58
+stairs    OK   16.99   0.543  -0.009  0.659   -2.24   4   2   0   1.49
+uneven    OK   24.99   0.816  -0.015  0.627   -1.85   6   3   0   1.42
+Final torso tilt from upright (deg) 0.14
+recover   OK   12.99   0.356  -0.000  0.609   -0.00   0   0   7   2.90
+Peak running clearance (mm) 6.79
+run       OK    4.99   0.776   0.044  0.609    3.16   8   9   9   2.82
+Small hop, peak lower sole height (mm) 6.7
+jump      OK    3.99   0.003  -0.000  0.609    0.00   0   0   2   2.89
+Mid-swing support matches 12 of 12
+Single support samples with projected COM beyond foot by over 5 mm 28
+dynamic   OK    9.99   1.307  -0.009  0.609   -0.18  12  13   0   2.85
