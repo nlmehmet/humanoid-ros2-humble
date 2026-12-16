@@ -1,3 +1,7 @@
+# Wheeled humanoid checkpoint
+
+Branch `feature/wheeled-humanoid` in a separate clone of `ba195b6`. [Protocol](../docs/wheels-protocol.md) committed at `8ecf546`. Model and launch at `a6d0539`, first live drive at `62f1a53`, Windows GUI check at `ab0290f`. A corrected browser harness and brighter floor are covered in the [guide](../docs/wheels.md). At `acbf4a8` both GUI and fresh headless archive builds passed live drive and stop checks on local Ubuntu 22.04 WSL. All 29 deterministic checks passed, together with the analytical leg checks and both archived replays. See [evidence](../evidence/wheels/). Hardware and cloud CI remain unverified. Next verify a real gamepad and compare wheel odometry to world pose on a curved route.
+
 # Live control checkpoint
 
 Branch `feature/gazebo-teleop` builds on integrated `e8861fd`. [Protocol](../docs/teleop-protocol.md) at `8cff8f3` preceded the [shared helper changes](../scripts/qualification.py) at `e018922`. The fixed regression completed 20 transfers over 1.76771 m. All 14 sampled motion references matched the baseline after correcting one missing argument.
