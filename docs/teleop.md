@@ -26,6 +26,8 @@ scripts/run_teleop "$PWD/ai-runs/gait27.npz" "$PWD/teleop-runs" gui
 4. Click **End simulation** for a controlled finish. Closing the tab alone
    requests a stop through loss of input. A session has a 15-minute wall-clock
    limit plus settling time. Ctrl+C aborts the run and tears down its processes.
+   Closing Gazebo directly, pausing it or losing the sensor stream for 10 wall
+   seconds aborts the trial and releases the session lock during teardown.
 
 Use `headless` instead of `gui` for the same controls without simulator windows.
 A fourth argument selects the loopback port. One live launcher per Linux user

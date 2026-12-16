@@ -69,3 +69,28 @@ See [the reproduction instructions](teleop.md#reproduce-the-checks) for
 the full browser sequence. The latest end-to-end result is recorded on the
 pull request. A visual inspection of the control page or a synthetic
 disconnect cannot establish hardware compatibility.
+
+## Loss of simulator time
+
+Closing a graphical development world directly left the original live node
+waiting for joint timestamps. The new steady-clock timer aborts a trial after
+10 wall seconds without a complete sensor tick. In a separate domain without
+a simulator the node raised the expected timeout and exited with code 1 in
+12 seconds including startup. This test covers a missing stream. Use the
+panel's **End simulation** button for an orderly stop.
+
+Run from the repository root after building. Choose an unused ROS domain.
+The outer timeout must not fire.
+
+```bash
+source install/setup.bash
+root=$PWD
+(
+    cd "$(mktemp -d "$root/build/stall-XXXXXX")" || exit 1
+    export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=98 ROS_LOG_DIR="$PWD/ros"
+    export IGN_PARTITION="no-world-$$" GZ_PARTITION="no-world-$$"
+    rc=0
+    timeout 18 python3 -u "$root/scripts/teleop.py" "$root/ai-runs/gait27.npz" >stall.log 2>&1 || rc=$?
+    test "$rc" -eq 1 && grep -F 'TimeoutError: No complete sensor tick' stall.log
+)
+```

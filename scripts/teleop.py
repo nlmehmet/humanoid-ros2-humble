@@ -8,6 +8,7 @@ import time
 
 import numpy as np
 import rclpy
+from rclpy.clock import Clock, ClockType
 
 from ankle_policy import AnklePolicy
 from gait import Gait
@@ -30,6 +31,15 @@ def angle_delta(a, b):
 
 
 class LiveTrial(IntegratedTrial):
+    def check_progress(self):
+        # A closed or paused world can leave spin_once waiting for joint time.
+        if time.monotonic() - self.last_tick >= 10.:
+            raise TimeoutError('No complete sensor tick for 10 s. Check Gazebo and ROS.')
+
+    def tick(self):
+        super().tick()
+        self.last_tick = time.monotonic()
+
     def remaining(self, elapsed):
         # The last step is only known when we commit to bringing the feet level.
         return self.end - self.now
@@ -106,6 +116,8 @@ class LiveTrial(IntegratedTrial):
         self.count = 0
         self.previous, self.source = ZERO, None
         self.zero_at, self.reason = None, None
+        self.last_tick = time.monotonic()
+        self.create_timer(.5, self.check_progress, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.calibrate()
         self.phase(Gait().transition('bend', 2., (0., .55, 0., 0.)))
         hold = posture(self.names, 0., .55, (0., 0.), (0., 0.))
