@@ -27,12 +27,15 @@ class IntegratedTrial(Trial):
                              'applied_pitch', 'applied_roll', *self.joints])
         self.motion = []
 
+    def remaining(self, elapsed):
+        return COUNT * PERIOD - elapsed
+
     def ankle_feedback(self):
         base = np.asarray(super().ankle_feedback())
         if not hasattr(self, 'walk_start'):
             return base
         t = self.now - self.walk_start
-        remaining = COUNT * PERIOD - t
+        remaining = self.remaining(t)
         if remaining <= 0:
             return base
         gyro = self.data['imu'].angular_velocity
