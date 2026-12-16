@@ -89,6 +89,7 @@ class Controls:
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
+    disable_nagle_algorithm = True
 
     def log_message(self, *args):
         pass
@@ -134,7 +135,7 @@ class Panel(ThreadingHTTPServer):
 
     def get_request(self):
         sock, addr = super().get_request()
-        sock.settimeout(.3)
+        sock.settimeout(2.)  # Keep idle browser connections separate from the input lease.
         return sock, addr
 
     def start(self):

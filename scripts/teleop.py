@@ -78,17 +78,24 @@ class LiveTrial(IntegratedTrial):
         heading = self.heading
         self.end = math.inf if step.target else epoch + PERIOD
         phase = ('stride', 'sidestep', 'turn')[step.axis] if step.target else 'closing'
-        while self.now < epoch + PERIOD + (0 if step.target else .29):
+        following = None
+        # As in Trial.walk, observe through the first 290 ms of double
+        # support in the next step. Decide at the boundary, before that
+        # window, and keep the reference moving while checking the landing.
+        while self.now < epoch + PERIOD + .29:
             velocity, _ = self.sample(phase)
             t = self.now - epoch
-            # Keep the 80 ms preview continuous across support boundaries.
+            if step.target and t >= PERIOD and following is None:
+                following = step.successor(velocity)
             preview = t + .08
             if step.target and preview > PERIOD:
-                reference = step.successor(velocity).pose(self.names, preview - PERIOD)
+                upcoming = following or step.successor(velocity)
+                reference = upcoming.pose(self.names, preview - PERIOD)
             else:
                 reference = step.pose(self.names, preview)
             self.send(reference, duration=.09)
-            self.record(phase, step.pose(self.names, t))
+            current = following.pose(self.names, t - PERIOD) if following else step.pose(self.names, t)
+            self.record(phase, current)
             self.extra.writerow([self.now, self.count + 1, *self.feet[:, :2].flat,
                                  *self.sync.paired, self.sync.skew, *self.velocity])
             check.observe(self)
@@ -108,7 +115,7 @@ class LiveTrial(IntegratedTrial):
             raise RuntimeError('Support, tracking or directed swing failed')
         self.anchors[foot] = self.feet[foot, :2]
         self.count += 1
-        return step.successor(velocity)
+        return following
 
     def run_live(self, controls, events, port):
         self.controls, self.events = controls, csv.writer(events)

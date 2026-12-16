@@ -45,8 +45,10 @@ async function exercise(browser) {
     assert(sign * delta >= (axis === 2 ? .05 : .025))
     assert(end.t - stop.zero_at <= 5.5 && drift < .005 && turn < .01)
   }
-  const initial = await ready()
-  await wait(s => s.t >= initial.t + 1)
+  // Let the new browser finish starting up before sending the first input.
+  await ready()
+  await sleep(3000)
+  await ready()
   for (const key of process.argv[2] || 'WSADQEwsadqe') {
     const index = 'WSADQE'.indexOf(key.toUpperCase())
     const axis = index >> 1, sign = index % 2 ? -1 : 1

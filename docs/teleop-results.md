@@ -94,3 +94,17 @@ root=$PWD
     test "$rc" -eq 1 && grep -F 'TimeoutError: No complete sensor tick' stall.log
 )
 ```
+
+## Follow-up on the live transition window
+
+The stricter browser test at `829ffb2` rejected a stop that preceded W release.
+A diagnostic trace showed a browser request timeout during startup. A later
+forward landing in the same session failed the bilateral load check. Inspection
+showed that the live loop had stopped observing opening steps at the nominal
+boundary, 290 ms before the fixed trial would have stopped observing.
+
+The follow-up uses the full fixed-trial observation window on every step while
+continuing the next trajectory. The browser test allows three seconds for a
+new browser process to start. The loopback socket has a separate idle timeout.
+The 350 ms command watchdog, six-sample landing window, load thresholds,
+direction, slip and tracking checks are unchanged.
