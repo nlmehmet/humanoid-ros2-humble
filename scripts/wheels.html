@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheeled humanoid · Gazebo</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#162e39;background:#eef2f2;--mint:#78e4c6;--dark:#132c36;--line:#d4dfe0;--mono:Consolas,monospace}
+body{margin:0 auto;max-width:1320px;padding:clamp(12px,3vw,36px)}
+header,.row,.brand,.stat,.stack,.actions{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{margin-bottom:22px}
+.logo{width:44px;height:44px;background:var(--dark);border-radius:13px;padding:7px;color:var(--mint)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,2.5vw,27px);letter-spacing:-.8px;font-weight:650;line-height:1.2}
+h2{font-size:17px;font-weight:600;letter-spacing:-.3px}
+p{font-size:13px;line-height:1.5;color:#586e78}
+header p{margin-top:3px}
+button{font:inherit;font-size:14px;font-weight:550;cursor:pointer;border:1px solid #ccd7d8;color:inherit;border-radius:10px;background:white;padding:10px 12px;transition:background .12s;touch-action:manipulation}
+button:focus-visible{outline:3px solid #009981;outline-offset:2px}
+button:hover{border-color:#07977a}
+#finish{background:transparent}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr);gap:18px}
+section,aside{border:1px solid var(--line);border-radius:21px;overflow:hidden}
+section{display:flex;flex-direction:column;background:white}
+#scene{position:relative;flex:1;min-height:410px;background:radial-gradient(ellipse at 50% 37%,#fcfdfb 10%,#e5ecec 90%);isolation:isolate;overflow:hidden}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;z-index:0}
+#scene canvas:active{cursor:grabbing}
+.overlay{position:absolute;inset:20px 21px auto;z-index:1;pointer-events:none;align-items:flex-start}
+.pill{border-radius:30px;padding:7px 12px;font-size:12px;font-weight:650;background:#fdfefd;box-shadow:0 1px 5px #17464915;display:inline-flex;gap:7px;align-items:center}
+.pill:before{content:"";display:block;background:#efa343;border-radius:50%;width:8px;height:8px}
+.pill.ok:before{background:#00a780}
+#clock{font:13px var(--mono);color:#586e78}
+.viewbar{position:absolute;z-index:1;bottom:16px;left:20px;right:20px;pointer-events:none}
+.viewbar button{font-size:12px;padding:7px 10px;pointer-events:auto;background:#ffffffc9}
+.viewbar p{font-size:12px}
+#feedback{position:absolute;top:50%;left:5%;width:90%;text-align:center}
+.data{padding:16px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-top:1px solid var(--line)}
+small{display:block;font-size:12px;color:#5e737a;line-height:1.7}
+output{font:600 clamp(14px,1.5vw,19px)/1.6 var(--mono);white-space:nowrap;letter-spacing:-.6px}
+output span{font:12px system-ui;letter-spacing:0;color:#586e78}
+aside{padding:clamp(16px,2vw,24px);background:var(--dark);color:#f4fdff;border:none}
+aside p{color:#b5cbd2}
+#status{margin-top:6px;font-size:13px;color:var(--mint);min-height:21px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0 9px}
+aside button{color:#eef7f9;border:1px solid #395660;background:#203d47;min-height:42px;padding:8px 5px;font-size:13px;user-select:none}
+aside button:hover{background:#29505b;border-color:#59908b}
+nav button{touch-action:none;font-size:13px;font-weight:450;color:#d1e4e8;padding:9px 4px}
+nav b{display:block;font:600 20px/1.3 var(--mono);margin-bottom:2px;color:white}
+aside button.active,aside button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#113932}
+nav button.active b{color:inherit}
+#stop{width:100%;background:#ffbe7a;color:#342411;font-weight:650;border-color:transparent;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px}
+#stop:hover{background:#ffcb93}
+#stop em{font:12px var(--mono);border:1px solid #ac763f;border-radius:5px;padding:2px 6px}
+hr{border:0;border-top:1px solid #36515a;margin:18px 0}
+.actions{gap:6px;margin:9px 0 15px}
+.actions button{flex:1}
+#pad{font-size:12px;color:#bdd5dc}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;color:#586e78;font-size:12px;flex-wrap:wrap}
+footer a{color:inherit}
+#source{font:12px var(--mono);color:var(--mint)}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr) 330px}.data{grid-template-columns:repeat(3,1fr);padding:9px 16px}.viewbar p{display:none}.viewbar{justify-content:end}aside{padding:16px}}
+@media(max-width:730px){main{display:flex;flex-direction:column;gap:12px}header{margin-bottom:12px}#scene{min-height:clamp(260px,46vh,410px)}.data{grid-template-columns:repeat(5,1fr);padding:10px;gap:4px}.logo{display:none}small{font-size:11px}output{font-size:14px}output span{display:block;font-size:10px}#finish{font-size:12px;padding:8px}.overlay{inset:12px 14px auto}}
+</style>
+<header>
+ <div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="6" y="4" width="20" height="14" rx="4"/><path d="M12 9v4m8-4v4M16 18v5M7 24h18"/><rect x="4" y="21" width="4" height="7" rx="1"/><rect x="24" y="21" width="4" height="7" rx="1"/></svg>
+ <div><h1>Wheeled humanoid</h1><p>Gazebo Fortress &nbsp; / &nbsp; ROS 2 Humble</p></div></div>
+ <button id="finish">End simulation</button>
+</header>
+<main>
+<section aria-label="Measured robot motion">
+ <div id="scene">
+  <div class="overlay row"><span class="pill" id="phase">Connecting</span><span id="clock"></span></div>
+  <p id="feedback">Loading the robot…</p>
+  <div class="viewbar row"><p>Drag to orbit · Scroll to zoom</p><button id="view">Reset view</button></div>
+ </div>
+ <div class="data">
+  <div><small>World X</small><output id="x">—</output></div>
+  <div><small>World Y</small><output id="y">—</output></div>
+  <div><small>Heading</small><output id="yaw">—</output></div>
+  <div><small>Left wheel</small><output id="left">—</output></div>
+  <div><small>Right wheel</small><output id="right">—</output></div>
+ </div>
+</section>
+<aside>
+ <div class="row"><h2>Drive</h2><span id="source"></span></div>
+ <p id="status" role="status">Waiting for the simulator</p>
+ <nav aria-label="Hold to drive">
+  <button id="Q"><b>Q</b>Turn left</button><button id="W"><b>W</b>Forward</button><button id="E"><b>E</b>Turn right</button>
+  <button id="A"><b>A</b>Turn left</button><button id="S"><b>S</b>Reverse</button><button id="D"><b>D</b>Turn right</button>
+ </nav>
+ <button id="stop"><span>■ &nbsp; Stop</span><em>Space</em></button>
+ <hr>
+ <h2>Head</h2>
+ <div class="actions" id="head"><button value="left">Left</button><button value="up">Up</button><button value="center">Center</button><button value="down">Down</button><button value="right">Right</button></div>
+ <h2>Arms</h2>
+ <div class="actions" id="arms"><button value="rest">Rest</button><button value="ready">Bend</button><button value="reach">Reach</button><button value="greet">Greet</button></div>
+ <hr>
+ <div class="row"><h2>Gamepad</h2><span id="pad">Disconnected</span></div>
+ <p style="margin-top:6px">Hold LB / L1. Drive with the left stick and steer with the right. Release LB / L1 to brake.</p>
+</aside>
+</main>
+<footer><span>Simulation only &nbsp; · &nbsp; 8 upper joints &nbsp; · &nbsp; 2 drive wheels</span><span>World pose from Gazebo &nbsp; · &nbsp; <a href="/three-LICENSE.txt" target="_blank" rel="noopener">Three.js</a></span></footer>
+<script>
+const el=id=>document.getElementById(id), client=crypto.randomUUID()
+const held=new Set(), touch=new Map(), dirs='QWEASD'
+let blocked=true, finish=false, busy=false, space=false, padIndex=null, arms='rest', head='center', last=null
+let stopped=false, timer, display=()=>{}
+function halt(){
+  held.clear();touch.clear();blocked=true;arms='rest';head='center';send()
+}
+function keyName(code){
+  return ({ArrowUp:'W',ArrowDown:'S',ArrowLeft:'A',ArrowRight:'D'})[code] ||
+    (/^Key[QWEASD]$/.test(code)?code[3]:'')
+}
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();space=true;halt();return}
+  const k=keyName(e.code)
+  if(!k||e.metaKey||e.ctrlKey||e.altKey)return
+  e.preventDefault()
+  if(!e.repeat){held.add(k);send()}
+})
+addEventListener('keyup',e=>{
+  if(e.code==='Space')space=false
+  held.delete(keyName(e.code));send()
+})
+for(const k of dirs){
+  const b=el(k)
+  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,k);send()}
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(touch.delete(e.pointerId))send()}
+  b.oncontextmenu=e=>e.preventDefault()
+  b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();held.add(k);send()}}
+  b.onkeyup=e=>{if(e.key==='Enter'){held.delete(k);send()}}
+}
+for(const b of el('head').children)b.onclick=()=>{head=b.value;send()}
+for(const b of el('arms').children)b.onclick=()=>{arms=b.value;send()}
+addEventListener('blur',()=>{space=false;halt()})
+addEventListener('pagehide',halt)
+addEventListener('gamepaddisconnected',halt)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
+el('stop').onclick=halt
+el('finish').onclick=()=>{finish=true;halt()}
+function controls(){
+  const p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected&&g.mapping==='standard')
+  if((p?.index??null)!==padIndex){blocked=true;padIndex=p?.index??null}
+  const enable=!!p?.buttons[4]?.pressed
+  el('pad').textContent=p?(enable?'Enabled':'Connected'):'Disconnected'
+  const stop=blocked||space||document.hidden||!document.hasFocus()
+  blocked=false
+  const keys=[...new Set([...held,...touch.values()])].join('')
+  return {client,keys,axes:p?[p.axes[0]||0,p.axes[1]||0,p.axes[2]||0]:[0,0,0],enable,head,arms,
+          action:finish?'finish':stop?'stop':'drive'}
+}
+function phase(text,ok=false){
+  el('phase').textContent=text;el('phase').classList.toggle('ok',ok)
+}
+function render(s){
+  if(s.busy){phase('In use');el('status').textContent='Another tab has control. Close it first.';return}
+  if(s.t==null)return
+  last=s
+  const [v,,w]=s.velocity, moving=s.rates.some(r=>Math.abs(r)>.04)
+  const ending=s.finished||s.ending
+  phase(ending?'Ending':s.stale?'Paused':moving?'Driving':'Stationary',!s.stale&&!ending)
+  el('source').textContent=(v||w)?s.source.toUpperCase():''
+  el('status').textContent=ending?'Stopping the robot…':s.stale?'Check Gazebo and resume the simulation.':
+    !s.armed?'Focus here and release all controls to drive.':
+    v||w?'Release to brake. Combine keys to steer.':'Hold a key or button. Combine W + A to curve.'
+  el('clock').textContent='SIM  '+s.t.toFixed(1)+' s'
+  for(const [id,num,unit] of [['x',s.x,'m'],['y',s.y,'m'],['yaw',s.yaw*180/Math.PI,'°'],['left',s.rates[0],'rad/s'],['right',s.rates[1],'rad/s']]){
+    const digits=id==='yaw'?1:2
+    el(id).innerHTML=Number(num.toFixed(digits)).toFixed(digits)+' <span>'+unit+'</span>'
+  }
+  for(const k of dirs)el(k).classList.toggle('active',s.armed&&(held.has(k)||[...touch.values()].includes(k)))
+  for(const group of ['head','arms'])for(const b of el(group).children)b.setAttribute('aria-pressed',String(b.value===s[group]))
+  display(s)
+}
+async function send(){
+  if(busy||stopped)return
+  busy=true
+  try{
+    const r=await fetch('/drive',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(controls()),signal:AbortSignal.timeout(320)})
+    if(!r.ok)throw Error(r.status)
+    const data=await r.json()
+    render(data)
+    if(data.finished||data.ending){stopped=true;clearInterval(timer);phase('Session ending');el('status').textContent='Check the launcher for the final result.'}
+  }catch{
+    held.clear();touch.clear();blocked=true;head='center';arms='rest'
+    phase('Offline');el('status').textContent='Waiting for the simulator. Release controls.'
+    for(const k of dirs)el(k).classList.remove('active')
+  }finally{busy=false}
+}
+timer=setInterval(send,50);send()
+</script>
+<script type="module">
+// Render the exact link tree used by the launch file, with measured joint angles.
+async function init(){
+ const T=await import('/three.js')
+ const raw=await (await fetch('/robot.urdf')).text()
+ const robot=new DOMParser().parseFromString(raw,'application/xml').documentElement
+ const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.05,50)
+ camera.up.set(0,0,1)
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
+ const host=el('scene'), canvas=renderer.domElement
+ canvas.setAttribute('aria-label','Live three-dimensional view of the robot')
+ host.appendChild(canvas)
+ const parts={}, motors={}, V=T.Vector3
+ const vec=(node,key,def='0 0 0')=>(node?.getAttribute(key)||def).trim().split(/\s+/).map(Number)
+ function position(obj,xml){
+   const origin=xml.querySelector('origin')
+   obj.position.set(...vec(origin,'xyz'))
+   obj.rotation.set(...vec(origin,'rpy'),'ZYX')
+ }
+ for(const link of robot.querySelectorAll('robot > link')){
+   const name=link.getAttribute('name')
+   const group=parts[name]=new T.Group()
+   for(const shape of link.querySelectorAll('visual')){
+     const p=shape.querySelector('geometry').firstElementChild
+     const r=Number(p.getAttribute('radius'))
+     let geo
+     if(p.tagName==='box')geo=new T.BoxGeometry(...vec(p,'size'))
+     if(p.tagName==='sphere')geo=new T.SphereGeometry(r,32,20)
+     if(p.tagName==='cylinder')geo=new T.CylinderGeometry(r,r,Number(p.getAttribute('length')),56).rotateX(Math.PI/2)
+     const rgb=vec(shape.querySelector('color'),'rgba','0.7 0.7 0.7 1')
+     const color=new T.Color().setRGB(rgb[0],rgb[1],rgb[2],T.SRGBColorSpace)
+     const paint=new T.MeshStandardMaterial({color,metalness:.09,roughness:.62})
+     if(name.endsWith('eye'))paint.emissive.copy(color).multiplyScalar(.65)
+     const mesh=new T.Mesh(geo,paint)
+     position(mesh,shape);group.add(mesh)
+     if(p.tagName==='box'){
+       const edges=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:0x0d273c,transparent:true,opacity:.17}))
+       mesh.add(edges)
+     }
+   }
+ }
+ for(const joint of robot.querySelectorAll('robot > joint')){
+   const origin=new T.Group()
+   position(origin,joint)
+   parts[joint.querySelector('parent').getAttribute('link')].add(origin)
+   const part=parts[joint.querySelector('child').getAttribute('link')]
+   origin.add(part)
+   if(joint.getAttribute('type')!=='fixed')motors[joint.getAttribute('name')]=[part,new V(...vec(joint.querySelector('axis'),'xyz'))]
+ }
+ const root=parts.base_footprint
+ scene.add(root)
+ const sky=new T.HemisphereLight(0xf9fdff,0xb8c9d8,1.65)
+ sky.position.set(0,0,3)
+ scene.add(sky)
+ const light=new T.DirectionalLight(0xfff8ee,2.15)
+ light.position.set(3,2,5);scene.add(light)
+ const rim=new T.DirectionalLight(0xe8fcff,1.1)
+ rim.position.set(-2,-1,3);scene.add(rim)
+ const grid=new T.GridHelper(20,80,0x65848c,0x83a3aa)
+ grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.20
+ grid.position.z=-.003;scene.add(grid)
+ const fade=document.createElement('canvas')
+ fade.width=fade.height=128
+ const ctx=fade.getContext('2d'),g=ctx.createRadialGradient(64,64,3,64,64,64)
+ g.addColorStop(0,'rgba(16,42,54,.42)');g.addColorStop(.5,'rgba(16,42,54,.22)');g.addColorStop(1,'rgba(16,42,54,0)')
+ ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+ const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(fade),transparent:true,depthWrite:false})
+ const shadow=new T.Mesh(new T.PlaneGeometry(.96,.91),mat)
+ shadow.position.z=.001;root.add(shadow)
+ for(const side of [-1,1]){
+   const contact=new T.Mesh(new T.PlaneGeometry(.28,.15),mat)
+   contact.position.set(0,.23*side,.002);root.add(contact)
+ }
+ const history=[],trail=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x139583}))
+ scene.add(trail)
+ let angle=-.63,pitch=.29,zoom=1,dirty=true,prev='',drag=null
+ function draw(s){
+   if(!s)return
+   const key=[s.x,s.y,s.yaw,...Object.values(s.joints)].map(v=>v.toFixed(3)).join(' ')
+   if(!dirty&&key===prev)return
+   dirty=false;prev=key
+   for(const [k,[part,axis]] of Object.entries(motors))part.quaternion.setFromAxisAngle(axis,s.joints[k])
+   root.position.set(s.x,s.y,0);root.rotation.z=s.yaw
+   grid.position.x=Math.round(s.x);grid.position.y=Math.round(s.y)
+   const pos=new V(s.x,s.y,.004)
+   if(!history.length||history.at(-1).distanceTo(pos)>.024){
+     history.push(pos)
+     if(history.length>180)history.shift()
+     trail.geometry.dispose()
+     trail.geometry=new T.BufferGeometry().setFromPoints(history)
+   }
+   const focus=new V(s.x,s.y,.52)
+   camera.position.copy(focus).add(new V().set(Math.cos(angle)*Math.cos(pitch),Math.sin(angle)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(5))
+   camera.zoom=zoom;camera.updateProjectionMatrix();camera.lookAt(focus)
+   renderer.render(scene,camera)
+ }
+ function redraw(){dirty=true;draw(last)}
+ new ResizeObserver(()=>{
+   const w=host.clientWidth,h=host.clientHeight
+   if(!h||!w)return
+   const half=Math.max(.83,.65*h/w)
+   camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right
+   renderer.setSize(w,h,false);redraw()
+ }).observe(host)
+ canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
+ canvas.onlostpointercapture=()=>{drag=null}
+ canvas.onpointermove=e=>{
+   if(!drag)return
+   angle-=(e.clientX-drag[0])*.009
+   pitch=Math.max(.02,Math.min(1.50,pitch+(e.clientY-drag[1])*.008))
+   drag=[e.clientX,e.clientY];redraw()
+ }
+ canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(2.6,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)));redraw()}
+ el('view').onclick=()=>{angle=(last?.yaw||0)-.63;pitch=.29;zoom=1;redraw()}
+ el('feedback').hidden=true
+ display=draw;redraw()
+}
+init().catch(error=>{
+ console.error(error)
+ el('feedback').textContent='3D preview unavailable. Use Gazebo to view the robot.'
+})
+</script>
+
+</html>

@@ -28,7 +28,7 @@ def spawn(context):
         command.append('-s')
     else:
         # Use the installed Fortress plugins, with a closer initial camera.
-        defaults = sorted(Path('/usr/share/ignition').glob('ignition-gazebo6*/gui.config'))
+        defaults = sorted(Path('/usr/share/ignition').glob('ignition-gazebo6*/gui/gui.config'))
         if defaults:
             import re
             from tempfile import NamedTemporaryFile
