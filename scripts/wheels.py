@@ -17,7 +17,7 @@ from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 import xacro
 
 from live_input import Handler, Panel, ZERO
-from wheel_input import ARMS, HEAD, NAMES, WheelControls
+from wheel_input import ARMS, DEFAULT_ARMS, HEAD, NAMES, WheelControls
 
 HERE = Path(__file__).resolve().parent
 WHEELS = ('left_wheel', 'right_wheel')
@@ -108,7 +108,7 @@ class Driver(Node):
             if age > .4:
                 with controls.lock:
                     controls.stop('stale')
-                velocity, source, head, arms = ZERO, 'stale', 'center', 'rest'
+                velocity, source, head, arms = ZERO, 'stale', 'center', DEFAULT_ARMS
             if age > 10:
                 raise TimeoutError('No Gazebo feedback for 10 seconds. Is simulation paused?')
             if self.max_tilt > .10 or not all(math.isfinite(a) for a in
@@ -117,7 +117,7 @@ class Driver(Node):
             if finished or now > deadline:
                 if finish_at is None:
                     finish_at = self.t + 1.2
-                velocity, source, head, arms = ZERO, 'finish', 'center', 'rest'
+                velocity, source, head, arms = ZERO, 'finish', 'center', DEFAULT_ARMS
             self.command(velocity, head, arms)
             controls.status = dict(t=self.t, x=self.x, y=self.y, yaw=self.yaw, tilt=self.tilt,
                                    peak=self.max_tilt, rates=self.rates, joints=self.joints,
@@ -151,7 +151,7 @@ def main():
                 panel.shutdown()
     finally:
         if rclpy.ok():
-            node.command(ZERO, 'center', 'rest')
+            node.command(ZERO, 'center', DEFAULT_ARMS)
             node.destroy_node()
             rclpy.shutdown()
 

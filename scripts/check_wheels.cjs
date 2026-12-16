@@ -42,15 +42,26 @@ async function exercise(p){
   }
   const initial=await until(s=>s.armed,'arm')
   await p.waitForSelector('#scene canvas',{timeout:9000})
+  const rightAngles=s=>s.arms==='ready' && ['left','right'].every(side=>
+    Math.abs(s.joints[side+'_forearm_joint']+Math.PI/2)<.0001 &&
+    Math.abs(s.joints[side+'_shoulder_joint'])<.0001 &&
+    Math.abs(s.joints[side+'_upper_arm_joint'])<.0001)
+  const angles=s=>['left','right'].map(side=>-s.joints[side+'_forearm_joint']*180/Math.PI)
+  report.starting_elbows_deg=angles(await until(rightAngles,'initial elbow angles'))
   await p.click('#arms [value=greet]')
   await p.click('#head [value=left]')
   const pose=await until(s=>Math.abs(s.joints.right_forearm_joint+1.83)<.02 &&
     Math.abs(s.joints.neck_yaw_joint-.75)<.02,'gesture')
   report.neck_rad=pose.joints.neck_yaw_joint
   report.elbow_rad=pose.joints.right_forearm_joint
+  await p.click('#head [value=center]')
+  await p.click('#arms [value=ready]')
+  await until(rightAngles,'90 degree selection')
   await key.down('w')
   const fwd=await until(s=>s.x-initial.x>=.31,'forward')
   assert(fwd.rates.every(r=>r>3.5))
+  assert(rightAngles(fwd))
+  report.driving_elbows_deg=angles(fwd)
   if(process.env.SNAPSHOT)await p.screenshot({path:process.env.SNAPSHOT})
   await key.down('s');await key.up('w')
   let peak=fwd.x
@@ -73,6 +84,8 @@ async function exercise(p){
     assert(norm(end,base)<.05)
     base=end
   }
+  await p.click('#arms [value=rest]')
+  await until(s=>Math.abs(s.joints.left_forearm_joint)<.001,'straight arm option')
   await key.down('w');await key.down('a')
   const arc=await until(s=>delta(s,base)>.4 && norm(s,base)>.12,'combined')
   assert(arc.rates[1]>arc.rates[0] && arc.rates[0]>0)
@@ -80,6 +93,7 @@ async function exercise(p){
   await key.down('Space')
   await until(s=>!s.armed,'space disarm')
   await stop('space')
+  report.reset_elbows_deg=angles(await until(rightAngles,'90 degree reset'))
   await key.up('w');await key.up('a');await key.up('Space')
   await until(s=>s.armed,'rearm')
   await key.down('w')

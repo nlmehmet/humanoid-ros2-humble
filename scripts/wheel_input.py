@@ -1,14 +1,16 @@
 """Body velocities in m/s and rad/s. Positive yaw turns left."""
-from math import copysign
+from math import copysign, pi
 
 from live_input import Controls, ZERO
 
 NAMES = ('neck_yaw', 'head', 'left_shoulder', 'left_upper_arm', 'left_forearm',
          'right_shoulder', 'right_upper_arm', 'right_forearm')
+DEFAULT_ARMS = 'ready'
+# Shoulder pitch, shoulder roll and elbow flexion per side, in radians.
 ARMS = {'rest': (0., 0., 0., 0., 0., 0.),
         'greet': (0., .08, -.2, -.90, -.55, -1.83),
         'reach': (-.95, .08, -.63, -.95, -.08, -.63),
-        'ready': (0., .10, -1.43, 0., -.10, -1.43)}
+        'ready': (0., 0., -pi/2) * 2}
 HEAD = {'center': (0., 0.), 'left': (.75, 0.), 'right': (-.75, 0.),
         'up': (0., -.35), 'down': (0., .35)}
 
@@ -40,7 +42,7 @@ def motion(packet):
 class WheelControls(Controls):
     def stop(self, reason):
         super().stop(reason)
-        self.head, self.arms = 'center', 'rest'
+        self.head, self.arms = 'center', DEFAULT_ARMS
 
     def decode(self, packet):
         result = motion(packet)

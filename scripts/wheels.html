@@ -96,7 +96,7 @@ footer a{color:inherit}
  <h2>Head</h2>
  <div class="actions" id="head"><button value="left">Left</button><button value="up">Up</button><button value="center">Center</button><button value="down">Down</button><button value="right">Right</button></div>
  <h2>Arms</h2>
- <div class="actions" id="arms"><button value="rest">Rest</button><button value="ready">Bend</button><button value="reach">Reach</button><button value="greet">Greet</button></div>
+ <div class="actions" id="arms"><button value="rest">Rest</button><button value="ready" aria-label="Bend both elbows to 90 degrees">90°</button><button value="reach">Reach</button><button value="greet">Greet</button></div>
  <hr>
  <div class="row"><h2>Gamepad</h2><span id="pad">Disconnected</span></div>
  <p style="margin-top:6px">Hold LB / L1. Drive with the left stick and steer with the right. Release LB / L1 to brake.</p>
@@ -106,10 +106,10 @@ footer a{color:inherit}
 <script>
 const el=id=>document.getElementById(id), client=crypto.randomUUID()
 const held=new Set(), touch=new Map(), dirs=['WA','W','WD','A','S','D']
-let blocked=true, finish=false, busy=false, space=false, padIndex=null, arms='rest', head='center', last=null
+let blocked=true, finish=false, busy=false, space=false, padIndex=null, arms='ready', head='center', last=null
 let stopped=false, timer, display=()=>{}
 function halt(){
-  held.clear();touch.clear();blocked=true;arms='rest';head='center';send()
+  held.clear();touch.clear();blocked=true;arms='ready';head='center';send()
 }
 function keyName(code){
   return ({ArrowUp:'W',ArrowDown:'S',ArrowLeft:'A',ArrowRight:'D'})[code] ||
@@ -193,7 +193,7 @@ async function send(){
       for(const b of document.querySelectorAll('button:not(#view)'))b.disabled=true
     }
   }catch{
-    held.clear();touch.clear();blocked=true;head='center';arms='rest'
+    held.clear();touch.clear();blocked=true;head='center';arms='ready'
     phase('Offline');el('status').textContent='Waiting for the simulator. Release controls.'
     for(const k of dirs)el(k).classList.remove('active')
   }finally{busy=false}

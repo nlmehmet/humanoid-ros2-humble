@@ -1,4 +1,5 @@
 """Model and command regressions. Run after sourcing install/setup.bash."""
+from math import degrees
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -37,9 +38,22 @@ class Input(unittest.TestCase):
         c.receive(packet(), .01)
         c.receive(packet('W', arms='greet'), .02)
         self.assertEqual(c.sample(.03)[-1], 'greet')
-        self.assertEqual(c.sample(.03+TIMEOUT), (ZERO,'timeout',False,'center','rest'))
+        self.assertEqual(c.sample(.03+TIMEOUT), (ZERO,'timeout',False,'center','ready'))
         self.assertFalse(c.receive(packet('W'), .4)['armed'])
         self.assertTrue(c.receive(packet(), .41)['armed'])
+
+    def test_elbow_default_and_reset(self):
+        control = WheelControls()
+        def check_pose(t):
+            name = control.sample(t)[-1]
+            self.assertEqual(name, 'ready')
+            self.assertEqual(tuple(map(degrees, ARMS[name])), (0, 0, -90, 0, 0, -90))
+        check_pose(0.)
+        control.receive(packet(), .01)
+        control.receive(packet(arms='rest'), .02)
+        self.assertEqual(control.sample(.03)[-1], 'rest')
+        control.receive(dict(packet(), action='stop'), .04)
+        check_pose(.05)
 
     def test_invalid_input(self):
         for p in (packet('X'), packet(arms='unknown'), packet(head=[]),
