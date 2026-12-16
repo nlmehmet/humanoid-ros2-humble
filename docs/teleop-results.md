@@ -1,0 +1,71 @@
+# Fortress live control checks
+
+The [protocol](teleop-protocol.md) was set before testing. Tests ran locally
+on Ubuntu 22.04 under WSL 2 with ROS 2 Humble, Gazebo Fortress 6.18.0 and
+the integrated seed 27 actor. A Windows Edge browser connected through
+loopback. Keyboard events came from Playwright. Standard gamepad samples
+were synthetic. No physical controller or physical robot was tested.
+
+## Regression checks
+
+A clean checkout of `1b4c3c3` built with `scripts/build`. The following commands
+passed. The four test scripts ran 6, 4, 3 and 8 tests respectively. The leg
+check completed 361 round trips and rejected four invalid inputs. Both
+archived transfer tables matched exactly.
+
+```bash
+source install/setup.bash
+python3 scripts/check_geometry.py
+python3 scripts/check_wrenches.py
+python3 scripts/check_actor.py
+python3 scripts/check_teleop.py
+python3 scripts/leg.py
+for table in evidence/*/transfers.csv; do
+    python3 scripts/replay.py "$(dirname "$table")" build/replayed.csv
+    diff -q build/replayed.csv "$table"
+done
+```
+
+The shared helper refactor at `e018922` matched all 14 original motion
+references at 1,001 times per motion against `e8861fd`. The comparison caught
+a missing argument in the running reference during development. It was fixed
+before the comparison passed. A fresh fixed regression using the same source
+tree completed 20 transfers over 1.76771 m in 50.296 simulated seconds.
+Tracking RMS was 0.01149 rad. The launcher's offline replay of the
+same recording verified all 20 transfers.
+
+```bash
+scripts/run_integrated "$PWD/ai-runs/gait27.npz" "$PWD/integrated-runs" headless
+```
+
+## Development runs
+
+The keyboard pilot completed 12 transfers in one world. A second world
+completed the mixed 30-transfer sequence, including a 0.18443 m return
+during the live reversal. Both used work in progress on top of `e018922`.
+The mixed pilot had an unexpected timeout during W. The robot closed its
+stance. The exact cause was undetermined. The revised test checks the cause
+of every stop, waits for a ready browser and intercepts requests only during
+the deliberate outage. The controller also previews the next step across
+the 80 ms look-ahead boundary. The watchdog and all transfer limits remain
+unchanged.
+
+Measured motion in the mixed pilot, projected onto the initial heading of
+each segment. The last two rows use radians. The time to hold ranged from
+3.913 to 5.098 simulated seconds after zero. Maximum horizontal drift over
+the following half-second checks was 0.577 mm. Maximum measured stance slip
+was 4.61 mm.
+
+| Command | Keyboard | Synthetic gamepad |
+| --- | ---: | ---: |
+| Forward (m) | +0.09452 | +0.09271 |
+| Backward (m) | −0.09360 | −0.09300 |
+| Left (m) | +0.05031 | +0.05126 |
+| Right (m) | −0.05057 | −0.05128 |
+| Left turn (rad) | +0.13152 | +0.12999 |
+| Right turn (rad) | −0.13478 | −0.13123 |
+
+See [the reproduction instructions](teleop.md#reproduce-the-checks) for
+the full browser sequence. The latest end-to-end result is recorded on the
+pull request. A visual inspection of the control page or a synthetic
+disconnect cannot establish hardware compatibility.

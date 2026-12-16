@@ -4,6 +4,8 @@ An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, an
 
 ## Integrated humanoid
 
+[Drive the humanoid live](docs/teleop.md) in one Gazebo session. Use W/S to walk, A/D to sidestep, Q/E to turn and Space to settle. The browser supports standard gamepad input with LB or L1 held. Gamepad testing used synthetic input. See the [tests and limitations](docs/teleop-results.md) and [steering lesson](docs/lessons/17-live-control.md).
+
 [Build and run the combined walk](docs/integrated.md) with ROS 2 Humble and Gazebo Fortress. The v0.1.0 planner drives the legs, a whole-body reference coordinates the upper body, a trained PPO policy adjusts ankle feedback, and the wrench observer records foot loads. Local graphical replay verified 20 transfers over 1.774 m. Many support margins were undefined. The report details the measurement limits.
 
 [Whole-body movement](docs/lessons/13-whole-body.md) | [Mobility and recovery](docs/lessons/14-mobility.md) | [Ankle wrench tests](docs/lessons/14-wrench-validation.md)
