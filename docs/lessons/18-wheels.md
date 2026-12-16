@@ -20,3 +20,9 @@ Compare the two wheel readouts with world X, Y and heading in the panel. During 
 **Stopping exercise.** At 0.42 m/s and 0.8 m/s² constant deceleration, how far does the robot roll after braking starts?
 
 **Solution.** Speed squared divided by twice the deceleration gives approximately 0.110 m. A missing browser packet also takes time to detect. The input timeout uses wall time, while the drive controller integrates simulation time. Check both clocks before comparing this calculation to a recorded outage.
+
+## Try the round robot
+
+Choose Forward and back. During forward travel the two wheel rates have the same positive sign. While the body rolls backward, both become negative. Watch the X coordinate change even though the robot keeps facing the same way.
+
+Why does the robot finish slightly away from where it started? The browser sends two timed speed requests. The arrival time of each request and the braking interval affect travel. To stop at a particular coordinate, a controller would have to measure remaining distance and choose the braking point accordingly. Compare the two measured runs in the [guide](../wheels.md).

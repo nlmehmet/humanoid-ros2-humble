@@ -1,3 +1,7 @@
+# Cylindrical robot
+
+At `44468ed`, the round wheeled model, Chrome demo and manual driving tests passed in graphical and headless Fortress on local WSL. The [guide](../docs/wheels.md) links both summaries and the recorded motion. All 32 deterministic checks passed. Walking was unchanged. The timed reversal ended within 16 mm of the origin in both trials. Use measured distance feedback if precise docking becomes a goal.
+
 # Wheeled arm update
 
 At `c5286e6` the startup and reset poses use neutral shoulders and both elbows at −π/2 rad. Another local simulator occupied port 8766 on the first launch. At `6984f3d` a second panel could bind to 8767 during the occupied-port check. The Windows launcher in headless mode, nine wheel tests, eight teleop tests and the full Chrome drive sequence passed locally with [measured angles](../evidence/wheels/elbows.json). No changes to the walking install.

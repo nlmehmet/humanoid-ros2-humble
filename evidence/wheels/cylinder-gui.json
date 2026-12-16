@@ -1,0 +1,85 @@
+{
+  "stops": [
+    {
+      "label": "release",
+      "braking_s": 0.5519999999999996,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "q",
+      "braking_s": 0.5279999999999987,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "d",
+      "braking_s": 0.5519999999999996,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "space",
+      "braking_s": 0.5760000000000005,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "blur",
+      "braking_s": 0.4559999999999995,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "pointer release",
+      "braking_s": 0.4839999999999982,
+      "drift_m": 2.5600239357227925e-05,
+      "drift_rad": 1.4432899320127035e-15
+    },
+    {
+      "label": "LB release",
+      "braking_s": 0.45600000000000307,
+      "drift_m": 1.9200253803203767e-05,
+      "drift_rad": 2.3314683517128287e-15
+    },
+    {
+      "label": "network loss",
+      "braking_s": 0.536,
+      "drift_m": 0,
+      "drift_rad": 0,
+      "timing_source": "drive.csv from first timeout sample until both wheel speeds below 0.02 rad/s"
+    }
+  ],
+  "starting_elbows_deg": [
+    89.9999999998251,
+    89.9999999998251
+  ],
+  "demo": {
+    "start_s": 10.296,
+    "end_s": 16.812,
+    "forward_m": 0.9777599998818368,
+    "reverse_m": 0.9643199997695894,
+    "final_error_m": 0.013440000112247493
+  },
+  "neck_rad": 0.7340567699999844,
+  "elbow_rad": -1.824509885834564,
+  "driving_elbows_deg": [
+    89.9999999998251,
+    89.99999999982556
+  ],
+  "forward_m": 0.5476687993232539,
+  "reverse_m": 0.2635383405620849,
+  "q_turn_rad": 0.8460225397945491,
+  "q_shift_m": 7.274540547875521e-06,
+  "d_turn_rad": -0.9152576668334181,
+  "d_shift_m": 0.0002460353805457572,
+  "arc_m": 0.13013143361322763,
+  "reset_elbows_deg": [
+    89.99617998002249,
+    89.99617998002249
+  ],
+  "outage_travel_m": 0.2442816296300236,
+  "peak_tilt_rad": 1.4901161193847656e-08,
+  "commit": "44468ed3ad785d629dec7a08ae2f8217b7f6bda6",
+  "mode": "gui"
+}

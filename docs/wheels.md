@@ -1,11 +1,11 @@
 # Wheeled humanoid
 
-The original humanoid now has a second locomotion option. It keeps the 1.15 m standing height, torso, two neck joints, both shoulders and both elbows. The 12 leg joints are replaced by a fixed mast, two driven wheels and two passive supports. The orange strip marks the front. This is an indoor, flat-floor simulation.
+The 1.15 m tall robot has a cylindrical body, two articulated cylindrical arms and a spherical head. Two powered wheels carry the robot on a flat floor. The orange chest light faces forward. Both elbows start at 90°.
 
 ## On this Windows computer
 
 1. Double-click **Start-Wheels.cmd**. Leave the console open while driving. Gazebo and the browser panel start in the same session. If the browser does not appear, wait for the launcher to print **Open** and use the address on that line. The panel uses port 8766 or falls back to 8767 when 8766 is busy.
-2. Click the control page and release any held inputs. Hold **W** briefly, release, then hold **A**. Compare the two wheel speeds during each move. Both elbows start at 90° with the forearms pointing forward. Click **Greet** to raise the right arm, **Rest** to lower both arms or **90°** to restore the starting pose.
+2. Click the control page and release any held inputs. Select **Forward and back** once and keep the browser focused. The robot rolls forward about one metre, brakes, reverses and stops. Press **Space** to cancel. Hold **W** or **S** for manual control. Both elbows start at 90° with the forearms pointing forward. Click **Greet** to raise the right arm, **Rest** to lower both arms or **90°** to restore the starting pose.
 3. Use **End simulation** to stop the robot and close the run. Each launch starts a fresh simulation. Only one control tab can drive. The session ends automatically after 30 minutes.
 
 | Action | Keyboard or panel | Standard gamepad |
@@ -42,12 +42,26 @@ To show Gazebo instead, end the current run and use `bash scripts/run_wheels gui
 
 ## What changed
 
-- [Humanoid Xacro](../src/joint_lab/urdf/humanoid.urdf.xacro) keeps walking as its default. The [wheel option](../src/joint_lab/urdf/rolling_base.xacro) adds a 0.50 × 0.38 m chassis, wheels of radius 0.10 m at 0.46 m separation, and low-friction spherical contacts that approximate ball casters.
+- [Humanoid Xacro](../src/joint_lab/urdf/humanoid.urdf.xacro) keeps walking as its default. The [wheeled model](../src/joint_lab/urdf/rolling_base.xacro) uses 0.10 m radius wheels spaced 0.46 m apart and low-friction spherical contacts to approximate ball casters. The [round body](../src/joint_lab/urdf/cylindrical.xacro) has a 0.36 m diameter torso, a 0.29 m diameter head and cylindrical arm segments on either side. Collision and inertia calculations use the principal solids. Thin trim is visual only. The earlier wheeled geometry can still be generated with the Xacro arguments `wheels:=true cylindrical:=false`.
 - [Control parameters](../src/joint_lab/config/wheels.yaml) limit forward speed to 0.42 m/s and turning speed to 1.2 rad/s. The [Humble differential drive controller](https://control.ros.org/humble/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html) receives body velocity on `/drive/cmd_vel_unstamped`. It publishes wheel odometry on `/drive/odom`. An independent trajectory controller moves the eight upper joints. Gazebo uses [gz_ros2_control](https://control.ros.org/humble/doc/gz_ros2_control/doc/index.html).
 - The [browser panel](../scripts/wheels.html) renders the same URDF with a bundled copy of [Three.js](../scripts/vendor/three-LICENSE.txt). The [driver](../scripts/wheels.py) reads joint feedback and world pose. It never sets the simulated robot's pose directly.
 - [Steering lesson](lessons/18-wheels.md) · [Validation protocol](wheels-protocol.md) · [GUI measurements](../evidence/wheels/gui.json) · [Clean build measurements](../evidence/wheels/headless.json)
 
-## Elbow update
+## Cylindrical robot test
+
+On revision `44468ed`, the Windows launcher started Gazebo Fortress in the existing local WSL environment. The Chrome test selected **Forward and back**, then checked manual driving, the 90° pose, arm and head movement, steering, braking and loss of input. Both runs ended cleanly.
+
+| Demo measurement | [Graphical run](../evidence/wheels/cylinder-gui.json) | [Headless run](../evidence/wheels/cylinder-headless.json) |
+|---|---:|---:|
+| Forward | 0.978 m | 0.942 m |
+| Backward | 0.964 m | 0.958 m |
+| Distance from start after braking | 1.34 cm | 1.51 cm |
+
+The demo uses timed velocity commands against the simulation clock. Input timing affects the return distance. The [recorded samples](../evidence/wheels/straight-run.csv) are from the headless run. The preview video replays its measured world position and joint angles. All 32 Python checks across the five suites passed, as did 361 leg round trips and four rejection cases. The walking URDF matched the previous expansion. The gamepad input was simulated.
+
+Run `python3 scripts/check_wheels.py` after building and sourcing the project. For the complete drive sequence, run `node scripts/check_wheels.cjs` against a fresh panel as described below. Use `PANEL_URL` if the server printed an alternate address. The default browser launch was suppressed during these automated checks.
+
+## Earlier elbow update
 
 The arm command uses −π/2 rad at each forearm joint and zero shoulder rotation. The sign follows the model's +Y elbow axes. At revision `6984f3d`, the headless Gazebo and Chrome test measured both bends within 0.01° of 90° at startup, during forward drive and after a Space reset from Rest. The updated browser test also checks reselecting 90° after Greet. All nine wheel checks and eight teleoperation checks passed. See [measurements](../evidence/wheels/elbows.json).
 
