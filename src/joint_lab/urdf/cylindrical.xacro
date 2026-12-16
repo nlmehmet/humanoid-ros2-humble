@@ -1,0 +1,129 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- The main shapes carry collision and mass. The thin trim is visual only. -->
+  <xacro:property name="ceramic" value="0.94 0.96 0.965 1"/>
+  <xacro:property name="ocean" value="0.055 0.39 0.58 1"/>
+  <xacro:property name="joint_color" value="0.085 0.15 0.215 1"/>
+  <xacro:property name="steel" value="0.50 0.63 0.70 1"/>
+  <xacro:property name="amber" value="1 0.54 0.11 1"/>
+  <xacro:property name="aqua" value="0.2 0.93 0.97 1"/>
+
+  <xacro:macro name="disc" params="name r h color xyz:='0 0 0' rpy:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><cylinder radius="${r}" length="${h}"/></geometry>
+      <material name="${name}_paint"><color rgba="${color}"/></material>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="dome" params="name r color xyz:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}"/>
+      <geometry><sphere radius="${r}"/></geometry>
+      <material name="${name}_paint"><color rgba="${color}"/></material>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="drum" params="name r h z m color **trim">
+    <link name="${name}">
+      <xacro:disc name="${name}" r="${r}" h="${h}" xyz="0 0 ${z}" color="${color}"/>
+      <collision>
+        <origin xyz="0 0 ${z}"/>
+        <geometry><cylinder radius="${r}" length="${h}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${z}"/><mass value="${m}"/>
+        <inertia ixx="${m*(3*r*r+h*h)/12}" iyy="${m*(3*r*r+h*h)/12}"
+                 izz="${m*r*r/2}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <xacro:insert_block name="trim"/>
+    </link>
+  </xacro:macro>
+  <xacro:macro name="globe" params="name r m color **trim">
+    <link name="${name}">
+      <xacro:dome name="${name}" r="${r}" color="${color}"/>
+      <collision><geometry><sphere radius="${r}"/></geometry></collision>
+      <inertial>
+        <mass value="${m}"/>
+        <inertia ixx="${0.4*m*r*r}" iyy="${0.4*m*r*r}" izz="${0.4*m*r*r}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <xacro:insert_block name="trim"/>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="round_base">
+    <xacro:drum name="chassis" r="0.194" h="0.12" z="0" m="9" color="${joint_color}">
+      <trim>
+        <xacro:disc name="base_band" r="0.195" h="0.016" xyz="0 0 0.042" color="${amber}"/>
+        <xacro:disc name="base_lip" r="0.196" h="0.018" xyz="0 0 -0.041" color="0.045 0.08 0.11 1"/>
+        <xacro:disc name="axle" r="0.028" h="0.445" xyz="0 0 -0.025" rpy="${pi/2} 0 0" color="${steel}"/>
+      </trim>
+    </xacro:drum>
+    <xacro:ball side="front" x="0.149"/>
+    <xacro:ball side="rear" x="-0.149"/>
+    <xacro:mount parent="chassis" child="torso" x="0" y="0" z="0.06"/>
+  </xacro:macro>
+
+  <xacro:macro name="face_side" params="side sign">
+    <!-- Optical bezels follow the curvature of the sphere. -->
+    <xacro:property name="a" value="${sign*0.365}"/>
+    <xacro:disc name="${side}_socket" r="0.036" h="0.018" xyz="${0.141*cos(a)} ${0.141*sin(a)} 0" rpy="0 ${pi/2} ${a}" color="${joint_color}"/>
+    <xacro:disc name="${side}_lens" r="0.029" h="0.006" xyz="${0.151*cos(a)} ${0.151*sin(a)} 0" rpy="0 ${pi/2} ${a}" color="0.015 0.055 0.095 1"/>
+    <xacro:disc name="${side}_eye" r="0.017" h="0.004" xyz="${0.155*cos(a)} ${0.155*sin(a)} 0" rpy="0 ${pi/2} ${a}" color="${aqua}"/>
+    <xacro:dome name="${side}_glint" r="0.0055" xyz="${0.156*cos(a)} ${0.156*sin(a)} 0.007" color="${ceramic}"/>
+    <xacro:disc name="${side}_ear" r="0.043" h="0.021" xyz="0 ${sign*0.143} 0" rpy="${pi/2} 0 0" color="${joint_color}"/>
+    <xacro:disc name="${side}_ear_cap" r="0.034" h="0.008" xyz="0 ${sign*0.155} 0" rpy="${pi/2} 0 0" color="${amber}"/>
+  </xacro:macro>
+  <xacro:macro name="round_body_and_head">
+    <xacro:drum name="torso" r="0.18" h="0.62" z="0.31" m="6.8" color="${ocean}">
+      <trim>
+        <xacro:disc name="lower_cuff" r="0.182" h="0.032" xyz="0 0 0.018" color="${steel}"/>
+        <xacro:disc name="lower_seam" r="0.181" h="0.008" xyz="0 0 0.044" color="${joint_color}"/>
+        <xacro:disc name="upper_cuff" r="0.182" h="0.024" xyz="0 0 0.61" color="${ceramic}"/>
+        <xacro:disc name="upper_seam" r="0.181" h="0.008" xyz="0 0 0.59" color="${joint_color}"/>
+        <xacro:disc name="breast_ring" r="0.052" h="0.018" xyz="0.177 0 0.461" rpy="0 ${pi/2} 0" color="${steel}"/>
+        <xacro:disc name="breast_inset" r="0.044" h="0.009" xyz="0.188 0 0.461" rpy="0 ${pi/2} 0" color="${joint_color}"/>
+        <xacro:disc name="breast_light" r="0.027" h="0.007" xyz="0.194 0 0.461" rpy="0 ${pi/2} 0" color="${amber}"/>
+        <xacro:disc name="shoulder_shaft" r="0.039" h="0.49" xyz="0 0 0.524" rpy="${pi/2} 0 0" color="${joint_color}"/>
+      </trim>
+    </xacro:drum>
+    <xacro:drum name="neck_yaw" r="0.074" h="0.081" z="0.0405" m="0.22" color="${joint_color}">
+      <trim>
+        <xacro:disc name="neck_collar" r="0.099" h="0.023" xyz="0 0 0.012" color="${steel}"/>
+        <xacro:disc name="neck_band" r="0.076" h="0.01" xyz="0 0 0.042" color="${amber}"/>
+      </trim>
+    </xacro:drum>
+    <xacro:hinge parent="torso" child="neck_yaw" axis="0 0 1" at="0 0 0.62"/>
+    <xacro:globe name="head" r="0.145" m="0.92" color="${ceramic}">
+      <trim>
+        <xacro:face_side side="left" sign="1"/>
+        <xacro:face_side side="right" sign="-1"/>
+      </trim>
+    </xacro:globe>
+    <xacro:hinge parent="neck_yaw" child="head" axis="0 1 0" at="0 0 0.2"/>
+  </xacro:macro>
+
+  <xacro:macro name="round_arm" params="s sign">
+    <xacro:globe name="${s}_shoulder" r="0.064" m="0.17" color="${joint_color}">
+      <trim>
+        <xacro:disc name="${s}_shoulder_hub" r="0.045" h="0.023" xyz="0 ${sign*0.052} 0" rpy="${pi/2} 0 0" color="${steel}"/>
+        <xacro:disc name="${s}_shoulder_cap" r="0.033" h="0.009" xyz="0 ${sign*0.066} 0" rpy="${pi/2} 0 0" color="${amber}"/>
+      </trim>
+    </xacro:globe>
+    <xacro:hinge parent="torso" child="${s}_shoulder" axis="0 1 0" at="0 ${sign*0.255} 0.524"/>
+    <xacro:drum name="${s}_upper_arm" r="0.048" h="0.218" z="-0.137" m="0.44" color="${ceramic}">
+      <trim>
+        <xacro:disc name="${s}_upper_band" r="0.049" h="0.019" xyz="0 0 -0.061" color="${ocean}"/>
+        <xacro:disc name="${s}_upper_sleeve" r="0.049" h="0.018" xyz="0 0 -0.207" color="${steel}"/>
+        <xacro:dome name="${s}_elbow" r="0.058" xyz="0 0 -0.26" color="${joint_color}"/>
+        <xacro:disc name="${s}_elbow_cap" r="0.033" h="0.015" xyz="0 ${sign*0.053} -0.26" rpy="${pi/2} 0 0" color="${steel}"/>
+      </trim>
+    </xacro:drum>
+    <xacro:hinge parent="${s}_shoulder" child="${s}_upper_arm" axis="1 0 0"/>
+    <xacro:drum name="${s}_forearm" r="0.045" h="0.21" z="-0.134" m="0.32" color="${ceramic}">
+      <trim>
+        <xacro:disc name="${s}_wrist_band" r="0.046" h="0.013" xyz="0 0 -0.203" color="${amber}"/>
+        <xacro:disc name="${s}_wrist" r="0.046" h="0.026" xyz="0 0 -0.227" color="${joint_color}"/>
+        <xacro:disc name="${s}_wrist_end" r="0.035" h="0.009" xyz="0 0 -0.244" color="${steel}"/>
+      </trim>
+    </xacro:drum>
+    <xacro:hinge parent="${s}_upper_arm" child="${s}_forearm" axis="0 1 0" at="0 0 -0.26" low="-2" high="0"/>
+  </xacro:macro>
+</robot>

@@ -1,6 +1,17 @@
 <robot name="humanoid" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:arg name="sense" default="false"/>
   <xacro:include filename="body.xacro"/>
+  <xacro:arg name="wheels" default="false"/>
+  <xacro:arg name="cylindrical" default="true"/>
+  <xacro:property name="rolling" value="$(arg wheels)"/>
+  <xacro:property name="cylinders" value="$(arg cylindrical)"/>
+  <xacro:property name="round_robot" value="${rolling and cylinders}"/>
+  <xacro:if value="${round_robot}">
+    <xacro:include filename="cylindrical.xacro"/>
+  </xacro:if>
+  <xacro:if value="$(arg wheels)">
+    <xacro:include filename="rolling_base.xacro"/>
+  </xacro:if>
   <xacro:macro name="hinge" params="parent child axis at:='0 0 0' low:=-1 high:=1">
     <joint name="${child}_joint" type="revolute">
       <parent link="${parent}"/><child link="${child}"/>
@@ -12,11 +23,16 @@
   <xacro:macro name="hub" params="name">
     <xacro:body name="${name}" x="0.035" y="0.035" z="0.035" m="0.08" offset="0" color="0.3 0.3 0.3 1"/>
   </xacro:macro>
-  <xacro:body name="torso" x="0.14" y="0.24" z="0.32" m="5" offset="0.16" color="0.15 0.4 0.7 1"/>
-  <xacro:hub name="neck_yaw"/>
-  <xacro:hinge parent="torso" child="neck_yaw" axis="0 0 1" at="0 0 0.34"/>
-  <xacro:body name="head" x="0.12" y="0.12" z="0.14" m="0.6" offset="0.08" color="0.9 0.9 0.9 1"/>
-  <xacro:hinge parent="neck_yaw" child="head" axis="0 1 0"/>
+  <xacro:if value="${round_robot}">
+    <xacro:round_body_and_head/>
+  </xacro:if>
+  <xacro:unless value="${round_robot}">
+    <xacro:body name="torso" x="0.14" y="0.24" z="0.32" m="5" offset="0.16" color="0.15 0.4 0.7 1"/>
+    <xacro:hub name="neck_yaw"/>
+    <xacro:hinge parent="torso" child="neck_yaw" axis="0 0 1" at="0 0 0.34"/>
+    <xacro:body name="head" x="0.12" y="0.12" z="0.14" m="0.6" offset="0.08" color="0.9 0.9 0.9 1"/>
+    <xacro:hinge parent="neck_yaw" child="head" axis="0 1 0"/>
+  </xacro:unless>
   <xacro:if value="$(arg sense)">
     <gazebo reference="torso">
       <sensor name="body_imu" type="imu">
@@ -25,39 +41,46 @@
     </gazebo>
   </xacro:if>
   <xacro:macro name="side" params="s sign">
-    <xacro:hub name="${s}_shoulder"/>
-    <xacro:hinge parent="torso" child="${s}_shoulder" axis="0 1 0" at="0 ${sign*0.16} 0.29"/>
-    <xacro:body name="${s}_upper_arm" x="0.045" y="0.045" z="0.2" m="0.35" offset="-0.1" color="0.4 0.6 0.8 1"/>
-    <xacro:hinge parent="${s}_shoulder" child="${s}_upper_arm" axis="1 0 0"/>
-    <xacro:body name="${s}_forearm" x="0.04" y="0.04" z="0.2" m="0.25" offset="-0.1" color="0.7 0.8 0.9 1"/>
-    <xacro:hinge parent="${s}_upper_arm" child="${s}_forearm" axis="0 1 0" at="0 0 -0.2" low="-2" high="0"/>
-    <xacro:hub name="${s}_hip_yaw"/>
-    <xacro:hinge parent="torso" child="${s}_hip_yaw" axis="0 0 1" at="0 ${sign*0.08} 0"/>
-    <xacro:hub name="${s}_hip_roll"/>
-    <xacro:hinge parent="${s}_hip_yaw" child="${s}_hip_roll" axis="1 0 0"/>
-    <xacro:body name="${s}_thigh" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="1 0.5 0.1 1"/>
-    <xacro:hinge parent="${s}_hip_roll" child="${s}_thigh" axis="0 1 0"/>
-    <xacro:body name="${s}_shin" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="0.1 0.6 0.7 1"/>
-    <xacro:hinge parent="${s}_thigh" child="${s}_shin" axis="0 1 0" at="0 0 -0.3" low="0" high="2"/>
-    <xacro:hub name="${s}_ankle"/>
-    <xacro:hinge parent="${s}_shin" child="${s}_ankle" axis="0 1 0" at="0 0 -0.3"/>
-    <xacro:body name="${s}_foot" x="0.24" y="0.14" z="0.06" m="0.45" offset="-0.03" color="0.2 0.2 0.3 1"/>
-    <xacro:hinge parent="${s}_ankle" child="${s}_foot" axis="1 0 0"/>
-    <xacro:if value="$(arg sense)">
-      <gazebo reference="${s}_foot_joint">
-        <sensor name="${s}_ft" type="force_torque">
-          <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_ft</topic>
-          <force_torque><frame>child</frame><measure_direction>child_to_parent</measure_direction></force_torque>
-        </sensor>
-      </gazebo>
-      <gazebo reference="${s}_foot">
-        <mu1>1</mu1><mu2>1</mu2>
-        <sensor name="${s}_contact" type="contact">
-          <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_contact</topic>
-          <contact><collision>${s}_foot_collision</collision></contact>
-        </sensor>
-      </gazebo>
+    <xacro:if value="${round_robot}">
+      <xacro:round_arm s="${s}" sign="${sign}"/>
     </xacro:if>
+    <xacro:unless value="${round_robot}">
+      <xacro:hub name="${s}_shoulder"/>
+      <xacro:hinge parent="torso" child="${s}_shoulder" axis="0 1 0" at="0 ${sign*0.16} 0.29"/>
+      <xacro:body name="${s}_upper_arm" x="0.045" y="0.045" z="0.2" m="0.35" offset="-0.1" color="0.4 0.6 0.8 1"/>
+      <xacro:hinge parent="${s}_shoulder" child="${s}_upper_arm" axis="1 0 0"/>
+      <xacro:body name="${s}_forearm" x="0.04" y="0.04" z="0.2" m="0.25" offset="-0.1" color="0.7 0.8 0.9 1"/>
+      <xacro:hinge parent="${s}_upper_arm" child="${s}_forearm" axis="0 1 0" at="0 0 -0.2" low="-2" high="0"/>
+    </xacro:unless>
+    <xacro:unless value="$(arg wheels)">
+      <xacro:hub name="${s}_hip_yaw"/>
+      <xacro:hinge parent="torso" child="${s}_hip_yaw" axis="0 0 1" at="0 ${sign*0.08} 0"/>
+      <xacro:hub name="${s}_hip_roll"/>
+      <xacro:hinge parent="${s}_hip_yaw" child="${s}_hip_roll" axis="1 0 0"/>
+      <xacro:body name="${s}_thigh" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="1 0.5 0.1 1"/>
+      <xacro:hinge parent="${s}_hip_roll" child="${s}_thigh" axis="0 1 0"/>
+      <xacro:body name="${s}_shin" x="0.04" y="0.04" z="0.3" m="0.6" offset="-0.15" color="0.1 0.6 0.7 1"/>
+      <xacro:hinge parent="${s}_thigh" child="${s}_shin" axis="0 1 0" at="0 0 -0.3" low="0" high="2"/>
+      <xacro:hub name="${s}_ankle"/>
+      <xacro:hinge parent="${s}_shin" child="${s}_ankle" axis="0 1 0" at="0 0 -0.3"/>
+      <xacro:body name="${s}_foot" x="0.24" y="0.14" z="0.06" m="0.45" offset="-0.03" color="0.2 0.2 0.3 1"/>
+      <xacro:hinge parent="${s}_ankle" child="${s}_foot" axis="1 0 0"/>
+      <xacro:if value="$(arg sense)">
+        <gazebo reference="${s}_foot_joint">
+          <sensor name="${s}_ft" type="force_torque">
+            <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_ft</topic>
+            <force_torque><frame>child</frame><measure_direction>child_to_parent</measure_direction></force_torque>
+          </sensor>
+        </gazebo>
+        <gazebo reference="${s}_foot">
+          <mu1>1</mu1><mu2>1</mu2>
+          <sensor name="${s}_contact" type="contact">
+            <always_on>true</always_on><update_rate>100</update_rate><topic>/${s}_contact</topic>
+            <contact><collision>${s}_foot_collision</collision></contact>
+          </sensor>
+        </gazebo>
+      </xacro:if>
+    </xacro:unless>
   </xacro:macro>
   <xacro:side s="left" sign="1"/>
   <xacro:side s="right" sign="-1"/>
@@ -75,25 +98,38 @@
     <xacro:motor name="left_shoulder"/>
     <xacro:motor name="left_upper_arm"/>
     <xacro:motor name="left_forearm"/>
-    <xacro:motor name="left_hip_yaw"/>
-    <xacro:motor name="left_hip_roll"/>
-    <xacro:motor name="left_thigh"/>
-    <xacro:motor name="left_shin"/>
-    <xacro:motor name="left_ankle"/>
-    <xacro:motor name="left_foot"/>
+    <xacro:unless value="$(arg wheels)">
+      <xacro:motor name="left_hip_yaw"/>
+      <xacro:motor name="left_hip_roll"/>
+      <xacro:motor name="left_thigh"/>
+      <xacro:motor name="left_shin"/>
+      <xacro:motor name="left_ankle"/>
+      <xacro:motor name="left_foot"/>
+    </xacro:unless>
     <xacro:motor name="right_shoulder"/>
     <xacro:motor name="right_upper_arm"/>
     <xacro:motor name="right_forearm"/>
-    <xacro:motor name="right_hip_yaw"/>
-    <xacro:motor name="right_hip_roll"/>
-    <xacro:motor name="right_thigh"/>
-    <xacro:motor name="right_shin"/>
-    <xacro:motor name="right_ankle"/>
-    <xacro:motor name="right_foot"/>
+    <xacro:unless value="$(arg wheels)">
+      <xacro:motor name="right_hip_yaw"/>
+      <xacro:motor name="right_hip_roll"/>
+      <xacro:motor name="right_thigh"/>
+      <xacro:motor name="right_shin"/>
+      <xacro:motor name="right_ankle"/>
+      <xacro:motor name="right_foot"/>
+    </xacro:unless>
+    <xacro:if value="$(arg wheels)">
+      <xacro:wheel_motor side="left"/>
+      <xacro:wheel_motor side="right"/>
+    </xacro:if>
   </ros2_control>
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-      <parameters>$(find joint_lab)/config/body.yaml</parameters>
+      <xacro:unless value="$(arg wheels)">
+        <parameters>$(find joint_lab)/config/body.yaml</parameters>
+      </xacro:unless>
+      <xacro:if value="$(arg wheels)">
+        <parameters>$(find joint_lab)/config/wheels.yaml</parameters>
+      </xacro:if>
     </plugin>
   </gazebo>
 </robot>

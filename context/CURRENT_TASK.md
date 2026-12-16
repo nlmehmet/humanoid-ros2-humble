@@ -1,3 +1,25 @@
+# Native Gazebo keyboard control
+
+At `9e2e2c4` the wheeled Fortress GUI accepts held W/S, arrow keys, left and right steering and Space. Previously only the panel accepted keyboard input and a blurred tab could retain control. The plugin now sends direction states through the isolated bridge. Background tabs yield the browser lease.
+
+Local GUI testing measured 0.507 m forward after ↑ and 0.444 m backward after ↓. Release and Space both braked in under 0.55 simulated seconds. Both the isolated GUI test and headless Chrome test exited cleanly. All 14 wheel and 8 teleoperation checks passed. See [the guide](../docs/wheels.md) for commands and evidence. The updated shortcut target started the GUI and the live run showed motion in both directions and steering. For subsequent changes, retest switching between the panel and the Gazebo view.
+
+# Desktop demonstration
+
+The Windows shortcut targets the wheeled launcher. In the live GUI test on the cylindrical robot, the center moved from 0 to 0.90048 m, then reversed to −0.01680 m and stopped. The launcher now reconnects when another copy holds the simulation lock. A repeat launch with browser opening suppressed found the correct panel on 8766.
+
+# Cylindrical robot
+
+At `44468ed`, the round wheeled model, Chrome demo and manual driving tests passed in graphical and headless Fortress on local WSL. The [guide](../docs/wheels.md) links both summaries and the recorded motion. All 32 deterministic checks passed. Walking was unchanged. The timed reversal ended within 16 mm of the origin in both trials. Use measured distance feedback if precise docking becomes a goal.
+
+# Wheeled arm update
+
+At `c5286e6` the startup and reset poses use neutral shoulders and both elbows at −π/2 rad. Another local simulator occupied port 8766 on the first launch. At `6984f3d` a second panel could bind to 8767 during the occupied-port check. The Windows launcher in headless mode, nine wheel tests, eight teleop tests and the full Chrome drive sequence passed locally with [measured angles](../evidence/wheels/elbows.json). No changes to the walking install.
+
+# Wheeled humanoid checkpoint
+
+Branch `feature/wheeled-humanoid` in a separate clone of `ba195b6`. [Protocol](../docs/wheels-protocol.md) committed at `8ecf546`. Model and launch at `a6d0539`, first live drive at `62f1a53`, Windows GUI check at `ab0290f`. A corrected browser harness and brighter floor are covered in the [guide](../docs/wheels.md). At `acbf4a8` both GUI and fresh headless archive builds passed live drive and stop checks on local Ubuntu 22.04 WSL. All 29 deterministic checks passed, together with the analytical leg checks and both archived replays. See [evidence](../evidence/wheels/). Hardware and cloud CI remain unverified. Next verify a real gamepad and compare wheel odometry to world pose on a curved route.
+
 # Live control checkpoint
 
 Branch `feature/gazebo-teleop` builds on integrated `e8861fd`. [Protocol](../docs/teleop-protocol.md) at `8cff8f3` preceded the [shared helper changes](../scripts/qualification.py) at `e018922`. The fixed regression completed 20 transfers over 1.76771 m. All 14 sampled motion references matched the baseline after correcting one missing argument.

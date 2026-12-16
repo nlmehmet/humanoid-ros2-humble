@@ -1,5 +1,7 @@
 # Humanoid Robotics with ROS 2 Humble
 
+**[Start the wheeled humanoid](docs/wheels.md)** · Drive, turn, pose the upper body and inspect live feedback in Gazebo.
+
 An educational humanoid robotics project combining ROS 2, Gazebo, agentic AI, and context engineering. The goal is to understand and build a simulated humanoid incrementally, from a single controlled joint to bipedal locomotion.
 
 ## Integrated humanoid

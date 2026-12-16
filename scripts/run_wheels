@@ -1,0 +1,55 @@
+#!/bin/bash
+# One simulated robot, one browser lease, no dependency on walking weights.
+set -eo pipefail
+lab=$(cd "$(dirname "$0")/.." && pwd)
+mode=${1:-gui}
+rviz=false
+case "$mode" in
+  gui) graphical=true ;;
+  rviz) graphical=true; rviz=true ;;
+  headless) graphical=false ;;
+  *) echo "Usage: scripts/run_wheels [gui|headless|rviz] [port]"; exit 2 ;;
+esac
+export ROS_LOCALHOST_ONLY=1 PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LP_NUM_THREADS=3
+source /opt/ros/humble/setup.bash
+source "$lab/install/setup.bash"
+exec 9>>"/tmp/wheeled-humanoid-$UID.lock"
+flock -n 9 || { echo 'A wheeled session is already running.'; exit 73; }
+test "$(ros2 pkg prefix joint_lab)" = "$lab/install/joint_lab"
+mkdir -p "$lab/wheel-runs"
+run=$(mktemp -d "$lab/wheel-runs/$mode-$(date +%Y%m%d-%H%M%S)-XXXXXX")
+cd "$run"
+export ROS_DOMAIN_ID=$((100 + $$ % 90))
+export IGN_PARTITION="wheels-$$" GZ_PARTITION="wheels-$$" ROS_LOG_DIR="$run/ros"
+echo "Wheeled humanoid | $run"
+echo "$ROS_DOMAIN_ID $IGN_PARTITION" > domain.txt
+git -C "$lab" rev-parse HEAD >version.txt 2>/dev/null || echo 'Source archive' >version.txt
+setsid ros2 launch joint_lab wheels.launch.py gui:="$graphical" rviz:="$rviz" >gazebo.log 2>&1 &
+sim=$!
+cleanup() {
+  rc=$?
+  trap - EXIT INT TERM
+  set +e
+  for sig in INT TERM KILL; do
+    kill -s "$sig" -- "-$sim" 2>/dev/null || break
+    for _ in {1..30}; do kill -0 -- "-$sim" 2>/dev/null || break 2; sleep .15; done
+  done
+  wait "$sim" 2>/dev/null
+  echo "$rc" >exit-code.txt
+  if [ "$rc" -ne 0 ]; then tail -20 gazebo.log; fi
+  echo "Results in $run"
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+echo "Starting Gazebo and the joint controllers..."
+for i in {1..100}; do
+  kill -0 "$sim" 2>/dev/null || exit 1
+  if grep -Eqi 'activated.*drive' gazebo.log; then break; fi
+  sleep 1
+done
+for c in joint_state_broadcaster upper_controller drive; do
+  grep -Eqi "activated.*$c" gazebo.log || { echo "Missing controller: $c"; exit 1; }
+done
+timeout -k 5 1860 python3 -u "$lab/scripts/wheels.py" --port "${2:-8766}" 2>&1 | tee drive.log

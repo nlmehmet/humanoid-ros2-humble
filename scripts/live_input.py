@@ -39,6 +39,8 @@ def decode(packet):
 
 
 class Controls:
+    decode = staticmethod(decode)
+
     def __init__(self):
         self.lock = threading.Lock()
         self.last = -math.inf
@@ -65,7 +67,7 @@ class Controls:
                 return {'busy': True}
             self.client, self.last = client, now
             try:
-                velocity, source = decode(packet)
+                velocity, source = self.decode(packet)
                 action = packet['action']
                 if action not in ('stop', 'drive', 'finish'):
                     raise ValueError('Invalid action')
@@ -127,10 +129,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Panel(ThreadingHTTPServer):
-    def __init__(self, port, controls):
+    def __init__(self, port, controls, page='teleop.html', handler=Handler):
         self.controls = controls
-        self.page = Path(__file__).with_name('teleop.html').read_bytes()
-        super().__init__(('127.0.0.1', port), Handler)
+        self.page = Path(__file__).with_name(page).read_bytes()
+        super().__init__(('127.0.0.1', port), handler)
         self.host = '127.0.0.1:' + str(self.server_port)
 
     def get_request(self):

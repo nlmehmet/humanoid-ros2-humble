@@ -1,0 +1,66 @@
+{
+  "stops": [
+    {
+      "label": "release",
+      "braking_s": 0.5440000000000005,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "q",
+      "braking_s": 0.5120000000000005,
+      "drift_m": 2.7454157488996076e-11,
+      "drift_rad": 5.378316877724387e-05
+    },
+    {
+      "label": "d",
+      "braking_s": 0.5640000000000001,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "space",
+      "braking_s": 0.5799999999999983,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "blur",
+      "braking_s": 0.4280000000000008,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "pointer release",
+      "braking_s": 0.5240000000000009,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "LB release",
+      "braking_s": 0.4839999999999982,
+      "drift_m": 0,
+      "drift_rad": 0
+    },
+    {
+      "label": "network loss",
+      "braking_s": 0.532,
+      "drift_m": 0,
+      "drift_rad": 0,
+      "timing_source": "drive.csv from the first timeout sample to both wheels below 0.02 rad/s"
+    }
+  ],
+  "neck_rad": 0.7423744025141842,
+  "elbow_rad": -1.8117015241114875,
+  "forward_m": 0.507284881923714,
+  "reverse_m": 0.2764903389483968,
+  "q_turn_rad": 0.8581406459213136,
+  "q_shift_m": 5.234350265933311e-06,
+  "d_turn_rad": -0.9056584631843179,
+  "d_shift_m": 3.579086203803013e-06,
+  "arc_m": 0.14327834661862646,
+  "outage_travel_m": 0.26010883111952426,
+  "peak_tilt_rad": 5.698695788809782e-06,
+  "commit": "acbf4a82ef44573bf89bc4c045178841387d6c82",
+  "test": "Windows launcher, Gazebo Fortress GUI, Playwright Chrome, synthetic gamepad"
+}

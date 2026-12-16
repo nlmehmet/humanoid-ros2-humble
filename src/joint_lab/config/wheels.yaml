@@ -1,0 +1,35 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 250
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    upper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    drive:
+      type: diff_drive_controller/DiffDriveController
+upper_controller:
+  ros__parameters:
+    joints: [neck_yaw_joint, head_joint, left_shoulder_joint, left_upper_arm_joint, left_forearm_joint, right_shoulder_joint, right_upper_arm_joint, right_forearm_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+drive:
+  ros__parameters:
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    wheel_separation: 0.46
+    wheel_radius: 0.10
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    open_loop: false
+    publish_rate: 50.0
+    enable_odom_tf: true
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.30
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 0.42
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 0.8
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 1.2
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 2.4

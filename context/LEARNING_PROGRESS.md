@@ -29,3 +29,12 @@ Wrench validation — [14 Checking the ankle wrench](../docs/lessons/14-wrench-v
 [Integrated walk](../docs/integrated.md) connects gait timing, measured joint ranges, learned corrections and foot loads. Compare motion.csv with support.csv. Explain why completing every transfer can coexist with missing support margins and why replay alone cannot validate the force observer.
 
 [17 · Steering between transfers](../docs/lessons/17-live-control.md) distinguishes the input watchdog from gait time. Derive the closing speed and compare the predicted settling time with the first hold in commands.csv. Physical gamepad testing remains open.
+
+
+2026-12-16 — [Lesson 18](../docs/lessons/18-wheels.md) derives the wheel speeds for forward, pivot and combined commands and separates communication delay from braking.
+
+2026-12-16 — Measured both elbow angles during driving and after reset. Negative rotation about the local Y axis brings each downward forearm forward.
+
+2026-12-16 — Checked solid cylinder and sphere inertia, joint feedback and residual distance after a timed forward and reverse maneuver in Gazebo.
+
+2026-12-16 — [Lesson 18](../docs/lessons/18-wheels.md) now compares a native key release with a Space stop. The Fortress test measured braking times of 0.540 and 0.548 simulated seconds respectively.
