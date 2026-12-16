@@ -14,7 +14,10 @@ async function exercise(p){
     Object.defineProperty(navigator,'getGamepads',{value:()=>[window.samplePad]})
   })
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(process.env.PANEL_URL || 'http://127.0.0.1:8766/')
+  const url=process.env.PANEL_URL || 'http://127.0.0.1:8766/'
+  const check=await p.request.get(url)
+  assert((await check.text()).includes('<h1>Wheeled humanoid</h1>'),'Check PANEL_URL against the wheeled console')
+  await p.goto(url)
   const state=()=>p.evaluate(()=>last)
   async function until(test,why){
     const end=Date.now()+11000

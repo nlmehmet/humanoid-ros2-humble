@@ -1,6 +1,7 @@
 """Local control and readback for the wheeled humanoid."""
 import argparse
 import csv
+import errno
 import math
 import os
 from pathlib import Path
@@ -129,6 +130,16 @@ class Driver(Node):
                 return
 
 
+def open_panel(port, controls):
+    try:
+        return Panel(port, controls, 'wheels.html', WheelHandler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE or port != 8766:
+            raise
+        print('Port 8766 is busy. Trying port 8767.')
+        return Panel(8767, controls, 'wheels.html', WheelHandler)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8766)
@@ -140,7 +151,7 @@ def main():
     controls = WheelControls()
     try:
         node.wait_ready()
-        with Panel(args.port, controls, 'wheels.html', WheelHandler) as panel, open('drive.csv', 'x') as log:
+        with open_panel(args.port, controls) as panel, open('drive.csv', 'x') as log:
             path = Path(get_package_share_directory('joint_lab')) / 'urdf/humanoid.urdf.xacro'
             panel.urdf = xacro.process_file(str(path), mappings={'wheels':'true', 'sense':'true'}).toxml().encode()
             panel.module = (HERE / 'vendor/three-0.170.0.js').read_bytes()
