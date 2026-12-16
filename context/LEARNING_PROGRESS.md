@@ -27,3 +27,5 @@ The release capstone can be checked against the measured 43/60 instantaneous bil
 Wrench validation — [14 Checking the ankle wrench](../docs/lessons/14-wrench-validation.md) compares the observer with an analytic load on a tilted accelerating foot and explains how load weighting and contact state affect the pressure centre.
 
 [Integrated walk](../docs/integrated.md) connects gait timing, measured joint ranges, learned corrections and foot loads. Compare motion.csv with support.csv. Explain why completing every transfer can coexist with missing support margins and why replay alone cannot validate the force observer.
+
+[17 · Steering between transfers](../docs/lessons/17-live-control.md) distinguishes the input watchdog from gait time. Derive the closing speed and compare the predicted settling time with the first hold in commands.csv. Physical gamepad testing remains open.

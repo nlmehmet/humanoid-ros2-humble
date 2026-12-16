@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Humanoid · Gazebo control</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10191e;color:#ecf5f6;font:16px/1.5 system-ui;margin:0 auto;max-width:610px;padding:clamp(12px,4vw,28px)}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{font:700 12px monospace;color:#82e9ca;letter-spacing:2px}
+h1{font-size:25px;margin:12px 0 18px;letter-spacing:-.6px}
+section{background:#1c2a31;border:1px solid #35464f;padding:18px;border-radius:16px}
+b{font-size:20px;color:#82e9ca;text-transform:capitalize}
+p{font-size:14px;color:#bcccd4;margin:9px 0}
+output{font:15px monospace}
+.row{flex-wrap:wrap}
+.row div{font:17px monospace}
+small{display:block;color:#b2c7d1;font:12px system-ui;margin:5px 0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0 9px}
+kbd,button{border:1px solid #455862;border-radius:9px;background:#203039;color:inherit;font:600 14px system-ui;text-align:center;padding:11px 4px}
+kbd strong{display:block;font:bold 22px monospace;margin-bottom:4px}
+.active{background:#82e9ca;color:#0c251e}
+button{cursor:pointer;padding:10px 16px}
+button:hover{border-color:currentColor}
+#stop{background:#fbb46d;color:#1b1a1a;flex:1}
+footer{margin-top:16px}
+</style>
+<header>HUMANOID / 20 DOF <span>SIM ONLY</span></header>
+<h1>Gazebo control</h1>
+<section>
+<div class="row"><b id="phase">Connecting</b><output id="count"></output></div>
+<p id="status" role="status">Waiting for the controller</p>
+<div class="row">
+<div><small>World X</small><output id="x">—</output></div>
+<div><small>World Y</small><output id="y">—</output></div>
+<div><small>Heading</small><output id="yaw">—</output></div>
+</div>
+</section>
+<nav aria-label="Hold a physical key"></nav>
+<p>Hold a key with this tab focused. The robot finishes its step and closes its stance before changing direction. Allow up to 5.5 simulation seconds to settle.</p>
+<p id="pad"></p>
+<p>Hold LB / L1. Use the left stick to walk and the right stick to turn. The dominant axis wins.</p>
+<footer><button id="stop">Space · Stop</button><button id="finish">End simulation</button></footer>
+<script>
+const el = id => document.getElementById(id)
+const labels = {Q:'Turn left',W:'Forward',E:'Turn right',A:'Step left',S:'Reverse',D:'Step right'}
+for (const [key,label] of Object.entries(labels)) {
+  document.querySelector('nav').insertAdjacentHTML('beforeend',
+    '<kbd id="'+key+'"><strong>'+key+'</strong>'+label+'</kbd>')
+}
+const keys = new Set()
+const client = crypto.randomUUID()
+let stop = true, space = false, finish = false, sending = false, padIndex = null
+function halt() {
+  keys.clear()
+  stop = true
+  send()
+}
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault()
+    space = true
+    halt()
+    return
+  }
+  const key = e.code.slice(3)
+  if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && e.code.startsWith('Key') && labels[key]) {
+    keys.add(key)
+    send()
+  }
+})
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') space = false
+  keys.delete(e.code.slice(3))
+  send()
+})
+window.addEventListener('blur', () => { space = false; halt() })
+window.addEventListener('pagehide', halt)
+window.addEventListener('gamepaddisconnected', halt)
+el('stop').onclick = halt
+el('finish').onclick = () => { finish = true; halt() }
+function controls() {
+  const pads = Array.from(navigator.getGamepads?.() || [])
+  const pad = pads.find(p => p?.connected && p.mapping === 'standard')
+  if ((pad?.index ?? null) !== padIndex) stop = true
+  padIndex = pad?.index ?? null
+  const enable = !!pad?.buttons[4]?.pressed
+  const axes = pad ? pad.axes.slice(0,3) : [0,0,0]
+  el('pad').textContent = pad ? (enable ? 'Gamepad enabled' : 'Gamepad ready') :
+    'Press a button on a standard gamepad to connect.'
+  const blocked = stop || space || document.hidden || !document.hasFocus()
+  stop = false
+  return {client, keys:[...keys].join(''), axes, enable,
+          action:finish ? 'finish' : blocked ? 'stop' : 'drive'}
+}
+function render(s) {
+  if (s.busy) {
+    el('phase').textContent = 'Tab already open'
+    el('status').textContent = 'Close the other control tab first.'
+    return
+  }
+  el('phase').textContent = s.phase || 'Starting'
+  el('count').textContent = (s.steps || 0) + ' transfers'
+  const [vx,vy,wz] = s.velocity
+  const key = vx ? (vx > 0 ? 'W' : 'S') : vy ? (vy > 0 ? 'A' : 'D') : wz ? (wz > 0 ? 'Q' : 'E') : ''
+  for (const k in labels) el(k).classList.toggle('active', k === key)
+  el('status').textContent = s.finished ? 'Ending after settling' :
+    !s.armed ? 'Focus this tab and release all controls to resume.' :
+    key ? labels[key] + ' requested · ' + s.source :
+    s.phase === 'hold' ? 'Ready for input' : 'Stopping after landing'
+  if (s.t != null) {
+    el('x').textContent = s.x.toFixed(3) + ' m'
+    el('y').textContent = s.y.toFixed(3) + ' m'
+    el('yaw').textContent = (s.yaw * 180 / Math.PI).toFixed(1) + '°'
+  }
+}
+async function send() {
+  if (sending) return
+  sending = true
+  try {
+    const r = await fetch('/drive',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(controls()),signal:AbortSignal.timeout(300)})
+    if (!r.ok) throw Error()
+    render(await r.json())
+  } catch {
+    keys.clear()
+    stop = true
+    el('phase').textContent = finish ? 'Session ended' : 'Offline'
+    el('status').textContent = 'Check the launcher for the final result.'
+    for (const k in labels) el(k).classList.remove('active')
+    if (finish) clearInterval(timer)
+  } finally { sending = false }
+}
+const timer = setInterval(send,50)
+send()
+</script>
+</html>

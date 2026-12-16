@@ -1,3 +1,13 @@
+# Live control checkpoint
+
+Branch `feature/gazebo-teleop` builds on integrated `e8861fd`. [Protocol](../docs/teleop-protocol.md) at `8cff8f3` preceded the [shared helper changes](../scripts/qualification.py) at `e018922`. The fixed regression completed 20 transfers over 1.76771 m. All 14 sampled motion references matched the baseline after correcting one missing argument.
+
+[Live controller and browser checks](../docs/teleop.md) at `1b4c3c3` built in a clean local WSL checkout. All 21 deterministic tests, kinematics checks and archived replays passed. A developmental 30-transfer run included one early timeout. See [measured results](../docs/teleop-results.md) for the limits and the pull request for the repeat with stricter stop assertions. Next verify the mapping and unplug behavior on a physical standard gamepad. Keep the release and original launchers available. No hardware control or dynamic walking claim.
+
+At `17fc2d4` [headless CI](https://github.com/nlmehmet/humanoid-ros2-humble/actions/runs/49729278498) passed. A direct GUI shutdown in a development run exposed a wait for missing joint timestamps. The steady-clock fix raised the expected timeout in an isolated no-world test. See [PR 10](https://github.com/nlmehmet/humanoid-ros2-humble/pull/10) for the final run and current status.
+
+At `26323dc` a 742 ms sensor gap preceded a rejected landing on step 25. With buffered telemetry, the [mixed test](../docs/teleop-results.md#buffered-run-on-the-pr) completed all 30 transfers, including a live reversal. Peak stance slip was 6.29 mm. Keep the force checks in place. Next repeat under varied host load and verify input with a physical gamepad.
+
 # Integrated simulation checkpoint
 
 The integration combines v0.1.0 (2132c99) through its descendants, AI locomotion (b196204), whole-body motion (6138b12) and wrench validation (a4b8096). [Commands, results and limits](../docs/integrated.md) describe the local Ubuntu 22.04 run of the merged source before committing. Earlier branch checkpoints follow for historical context.

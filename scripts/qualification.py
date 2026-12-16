@@ -14,6 +14,38 @@ from gait import Gait
 from stride import COUNT, PERIOD, reference
 
 
+class Transfer:
+    """Accumulate evidence over one support transition."""
+
+    def __init__(self, stance, anchor):
+        self.stance = stance
+        self.anchor = anchor.copy()
+        self.peak = self.slip = 0.
+        self.lifted = self.landed = False
+        self.window = deque(maxlen=6)
+
+    @property
+    def valid(self):
+        return self.lifted and self.landed and self.slip <= .01
+
+    def observe(self, trial):
+        stance, swing = self.stance, 1 - self.stance
+        self.peak = max(self.peak, trial.feet[swing, 2])
+        self.slip = max(self.slip, math.dist(self.anchor, trial.feet[stance, :2]))
+        if (trial.feet[swing, 2] > .02 and not trial.sync.paired[swing] and trial.loads[swing] < 5
+                and trial.loads[stance] > 50):
+            self.lifted = True
+        if self.lifted and max(abs(trial.feet[:, 2])) <= .002:
+            self.window.append((trial.now, trial.loads, all(trial.sync.paired)))
+            if len(self.window) == 6:
+                times, loads, both = zip(*self.window)
+                span = times[-1]-times[0]
+                if .099999 <= span <= .15 and any(both):
+                    self.landed |= min(np.trapz(loads, times, axis=0)/span) >= 5
+        else:
+            self.window.clear()
+
+
 class Trial(Lab):
     def __init__(self, stream, extra):
         self.sync = Alignment()
@@ -109,9 +141,7 @@ class Trial(Lab):
         for i in range(COUNT):
             stance = i % 2
             swing = 1 - stance
-            peak = slip = 0.
-            lifted = landed = False
-            window = deque(maxlen=6)
+            transfer = Transfer(stance, anchors[stance])
             while self.now - start < (i+1)*PERIOD + .29:
                 self.tick()
                 t = self.now - start
@@ -119,24 +149,11 @@ class Trial(Lab):
                 self.record('walk', reference(self.names, t))
                 self.extra.writerow([self.now, i+1, *self.feet[:, :2].flat,
                                      *self.sync.paired, self.sync.skew, *self.velocity])
-                peak = max(peak, self.feet[swing, 2])
-                slip = max(slip, math.dist(anchors[stance], self.feet[stance, :2]))
-                if (self.feet[swing, 2] > .02 and not self.sync.paired[swing] and self.loads[swing] < 5
-                        and self.loads[stance] > 50):
-                    lifted = True
-                if lifted and max(abs(self.feet[:, 2])) <= .002:
-                    window.append((self.now, self.loads, all(self.sync.paired)))
-                    if len(window) == 6:
-                        times, loads, both = zip(*window)
-                        span = times[-1]-times[0]
-                        if .099999 <= span <= .15 and any(both):
-                            landed |= min(np.trapz(loads, times, axis=0)/span) >= 5
-                else:
-                    window.clear()
+                transfer.observe(self)
             advance = self.feet[swing, 0] - anchors[swing, 0]
-            print(i+1, 'x', round(self.root[0], 5), 'lift', round(peak, 5),
-                  'slip', round(slip, 5), 'advance', round(advance, 5), lifted, landed)
-            if not (lifted and landed and advance >= .025 and slip <= .01):
+            print(i+1, 'x', round(self.root[0], 5), 'lift', round(transfer.peak, 5),
+                  'slip', round(transfer.slip, 5), 'advance', round(advance, 5), transfer.lifted, transfer.landed)
+            if not (transfer.valid and advance >= .025):
                 raise RuntimeError('Support transition failed')
             anchors[swing] = self.feet[swing, :2]
         travel = self.root[0] - initial

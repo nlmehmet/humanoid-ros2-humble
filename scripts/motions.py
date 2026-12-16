@@ -34,6 +34,26 @@ def pulse(t, start, peak, end):
     return smooth((t - start) / (peak - start)) * smooth((end - t) / (end - peak))
 
 
+def leg(setq, side, x, y, z, yaw=0):
+    roll = atan2(y, z)
+    hip, knee = inverse(x, -hypot(y, z))
+    for part, v in zip(
+        ("hip_yaw", "hip_roll", "thigh", "shin", "ankle", "foot"),
+        (yaw, roll, hip, knee, -hip - knee, -roll),
+    ):
+        setq(side + "_" + part, v)
+
+
+def arms(setq, phase, scale, direction=1):
+    swing = cos(pi * phase) * direction
+    for side, s in zip(SIDES, (1, -1)):
+        setq(side + "_shoulder", scale * (0.08 - s * 0.19 * swing))
+        setq(side + "_upper_arm", s * 0.07 * scale)
+        setq(side + "_forearm", -scale * (0.21 + 0.08 * s * swing))
+    setq("neck_yaw", scale * 0.055 * sin(pi * phase))
+    setq("head", scale * 0.028 * sin(2 * pi * phase))
+
+
 def command(names, mode, t):
     duration = DURATION[mode]
     t = min(max(t, 0), duration)
@@ -41,24 +61,6 @@ def command(names, mode, t):
 
     def setq(link, v):
         q[link + "_joint"] = v
-
-    def leg(side, x, y, z, yaw=0):
-        roll = atan2(y, z)
-        hip, knee = inverse(x, -hypot(y, z))
-        for part, v in zip(
-            ("hip_yaw", "hip_roll", "thigh", "shin", "ankle", "foot"),
-            (yaw, roll, hip, knee, -hip - knee, -roll),
-        ):
-            setq(side + "_" + part, v)
-
-    def arms(phase, scale, direction=1):
-        swing = cos(pi * phase) * direction
-        for side, s in zip(SIDES, (1, -1)):
-            setq(side + "_shoulder", scale * (0.08 - s * 0.19 * swing))
-            setq(side + "_upper_arm", s * 0.07 * scale)
-            setq(side + "_forearm", -scale * (0.21 + 0.08 * s * swing))
-        setq("neck_yaw", scale * 0.055 * sin(pi * phase))
-        setq("head", scale * 0.028 * sin(2 * pi * phase))
 
     if mode in ("forward", "backward", "dynamic"):
         period = 0.75 if mode == "dynamic" else PERIOD
@@ -70,8 +72,8 @@ def command(names, mode, t):
                 shift = 0.05 * sin(pi * phase)
                 x *= 1.45
                 lift *= 0.42
-            leg(side, direction * x, -shift, 0.55 - lift)
-        arms(phase, smooth(phase) * smooth(duration / period - phase), direction)
+            leg(setq, side, direction * x, -shift, 0.55 - lift)
+        arms(setq, phase, smooth(phase) * smooth(duration / period - phase), direction)
     elif mode in ("squat", "wave", "jump", "recover"):
         depth = 0.13 * pulse(t, 0, 2.5, 5) if mode == "squat" else 0
         if mode == "jump":
@@ -81,9 +83,9 @@ def command(names, mode, t):
                 + 0.06 * pulse(t, 1.42, 1.58, 2.6)
             )
         for side, s in zip(SIDES, (1, -1)):
-            leg(side, 0, 0, 0.55 - depth)
+            leg(setq, side, 0, 0, 0.55 - depth)
             if mode == "jump":
-                leg(side, -0.06 * pulse(t, 0, 1, 1.2), 0, 0.55 - depth)
+                leg(setq, side, -0.06 * pulse(t, 0, 1, 1.2), 0, 0.55 - depth)
             if mode == "wave":
                 a = smooth(t / 1.4) * smooth((6 - t) / 1.4)
                 setq(side + "_shoulder", -0.92 * a)
@@ -119,6 +121,7 @@ def command(names, mode, t):
         for side, s in zip(SIDES, (1, -1)):
             phase = pi * t / 0.32
             leg(
+                setq,
                 side,
                 -0.05 * a * s * cos(phase),
                 0.024 * a * sin(phase),
@@ -128,7 +131,7 @@ def command(names, mode, t):
                     -0.04 + 0.014 * cos(2 * phase) - 0.022 * max(0, s * sin(phase)) ** 2
                 ),
             )
-        arms(t / 0.32, a)
+        arms(setq, t / 0.32, a)
     else:
         terrain = mode in LEVELS
         period = 4 if terrain else 2.5
@@ -168,5 +171,5 @@ def command(names, mode, t):
                 z -= rise * delta
             else:
                 y = (0.06 if mode == "left" else -0.06) * delta
-            leg(side, x, y - shift, z, yaw)
+            leg(setq, side, x, y - shift, z, yaw)
     return [q[n] for n in names]
