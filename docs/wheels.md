@@ -4,10 +4,11 @@ The 1.15 m tall robot has a cylindrical body, two articulated cylindrical arms a
 
 ## On this Windows computer
 
-1. Double-click **Start-Wheels.cmd**. Leave the console open while driving. Gazebo and the browser panel start in the same session. If the browser does not appear, wait for the launcher to print **Open** and use the address on that line. The panel uses port 8766 or falls back to 8767 when 8766 is busy.
-2. Click the control page and release any held inputs. Select **Forward and back** once and keep the browser focused. The robot rolls forward about one metre, brakes, reverses and stops. Press **Space** to cancel. Hold **W** or **S** for manual control. Both elbows start at 90° with the forearms pointing forward. Click **Greet** to raise the right arm, **Rest** to lower both arms or **90°** to restore the starting pose.
-3. If you closed the panel while Gazebo is still running, double-click the launcher again. It looks for the running wheeled panel on the two local ports and reopens it.
-4. Use **End simulation** to stop the robot and close the run. Each launch starts a fresh simulation. Only one control tab can drive. The session ends automatically after 30 minutes.
+1. Double-click **Wheeled Robot - Gazebo** on the desktop or **Start-Wheels.cmd**. Keep the console open. Wait for the robot and the panel address.
+2. **Click the 3D view in Gazebo**, release any held keys and hold **W** or **↑** for forward. Hold **S** or **↓** for reverse. Release to brake. The key guide lights up as you drive. **Space** brakes and resets the head and arms. To resume, release all keys first.
+3. To use the browser instead, click the control page. The same keys work there. Select **Forward and back** for the automatic demonstration. Keep the tab focused until the robot stops. **Greet** raises the right arm, **Rest** lowers both arms and **90°** restores the starting pose.
+4. Changing windows brakes the robot. Click back into the window where you want to drive. If the panel is missing, double-click the shortcut again or open the address printed in the console. The panel uses port 8766 or 8767. Reload an older tab after restarting the simulation.
+5. Select **End simulation** on the panel to close the run. A new run starts with the robot at the origin. Each session lasts up to 30 minutes.
 
 | Action | Keyboard or panel | Standard gamepad |
 |---|---|---|
@@ -30,7 +31,7 @@ The installed project is in the **Humanoid-v010** WSL distribution under **/home
 
 ## Rebuild a copy
 
-The archive includes the ROS package, controls, tests, lessons and reference data. Use an empty directory on the Linux filesystem inside an existing Ubuntu 22.04 environment with ROS 2 Humble, Gazebo Fortress, colcon and the packages listed in `src/joint_lab/package.xml`. Run the following in Bash from the extracted project root. If a Windows extractor removed executable bits, use the Bash invocations below.
+The archive includes the ROS package, controls, tests, lessons and reference data. Use an empty directory on the Linux filesystem inside an existing Ubuntu 22.04 environment with ROS 2 Humble, Gazebo Fortress, colcon and the packages listed in `src/joint_lab/package.xml`. The native keyboard plugin also uses the Fortress development packages `libignition-gui6-dev`, `libignition-transport11-dev`, `libignition-plugin-dev`, Qt 5 development tools and `pkg-config`. Without the Fortress development files, the build falls back to the browser controls. Run the following in Bash from the extracted project root. If a Windows extractor removed executable bits, use the Bash invocations below.
 
 ```bash
 bash scripts/build
@@ -47,6 +48,21 @@ To show Gazebo instead, end the current run and use `bash scripts/run_wheels gui
 - [Control parameters](../src/joint_lab/config/wheels.yaml) limit forward speed to 0.42 m/s and turning speed to 1.2 rad/s. The [Humble differential drive controller](https://control.ros.org/humble/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html) receives body velocity on `/drive/cmd_vel_unstamped`. It publishes wheel odometry on `/drive/odom`. An independent trajectory controller moves the eight upper joints. Gazebo uses [gz_ros2_control](https://control.ros.org/humble/doc/gz_ros2_control/doc/index.html).
 - The [browser panel](../scripts/wheels.html) renders the same URDF with a bundled copy of [Three.js](../scripts/vendor/three-LICENSE.txt). The [driver](../scripts/wheels.py) reads joint feedback and world pose. It never sets the simulated robot's pose directly.
 - [Steering lesson](lessons/18-wheels.md) · [Validation protocol](wheels-protocol.md) · [GUI measurements](../evidence/wheels/gui.json) · [Clean build measurements](../evidence/wheels/headless.json)
+
+## Driving from the Gazebo window
+
+The [GUI plugin](../src/joint_lab/gui/WheelKeys.cc) handles press and release events in the main Gazebo window. It clears held directions on focus loss. Every 50 ms the plugin publishes a direction mask in the current Gazebo partition. A one-way bridge forwards `/wheels/intent` to the driver. The driver shares speed limits and braking logic with the browser. Background tabs can read feedback without reserving the controls. The plugin uses the [Fortress GUI plugin interface](https://github.com/gazebosim/gz-gui/blob/ign-gui6/src/plugins/key_publisher/KeyPublisher.cc).
+
+Local Ubuntu 22.04 WSL checks for `9e2e2c4` used `bash scripts/build`, `source install/setup.bash`, `python3 scripts/check_wheels.py` (14 passed) and `python3 scripts/check_teleop.py` (8 passed). The isolated GUI trial used the same source with a separate lock, log directory and panel port. The desktop launcher then started the installed GUI and confirmed forward motion, reverse and steering.
+
+In the GUI trial, an X11 test sent key events only to the focused Gazebo window. Hold ↑ for 1.15 s, release, wait for rest, then hold ↓ for 1.15 s and press Space before releasing ↓. Distance is measured from Gazebo world positions. Braking time ends when both wheel rates are below 0.02 rad/s.
+
+| Native input | Travel | Braking time in simulation |
+|---|---:|---:|
+| ↑ then release | 0.507 m forward | 0.540 s |
+| ↓ then Space | 0.444 m backward | 0.548 s |
+
+The native trial ended with code 0. The Windows launcher also ran a fresh headless server with automatic browser opening suppressed. The Chrome test `node scripts/check_wheels.cjs` passed, including manual drive, the timed demo, release, Space, focus loss, simulated gamepad input and network interruption. The demo traveled 0.991 m forward and 0.961 m backward. The launcher returned code 0.
 
 ## Cylindrical robot test
 

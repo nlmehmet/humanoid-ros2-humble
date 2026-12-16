@@ -36,3 +36,5 @@ Wrench validation — [14 Checking the ankle wrench](../docs/lessons/14-wrench-v
 2026-12-16 — Measured both elbow angles during driving and after reset. Negative rotation about the local Y axis brings each downward forearm forward.
 
 2026-12-16 — Checked solid cylinder and sphere inertia, joint feedback and residual distance after a timed forward and reverse maneuver in Gazebo.
+
+2026-12-16 — [Lesson 18](../docs/lessons/18-wheels.md) now compares a native key release with a Space stop. The Fortress test measured braking times of 0.540 and 0.548 simulated seconds respectively.

@@ -26,3 +26,9 @@ Compare the two wheel readouts with world X, Y and heading in the panel. During 
 Choose Forward and back. During forward travel the two wheel rates have the same positive sign. While the body rolls backward, both become negative. Watch the X coordinate change even though the robot keeps facing the same way.
 
 Why does the robot finish slightly away from where it started? The browser sends two timed speed requests. The arrival time of each request and the braking interval affect travel. To stop at a particular coordinate, a controller would have to measure remaining distance and choose the braking point accordingly. Compare the two measured runs in the [guide](../wheels.md).
+
+## Compare a key release with a stop
+
+Click the Gazebo view. Hold ↑, release it and watch the wheels slow down. Now hold ↓, press Space and release Space while still holding ↓. The wheels should stay stopped until you release and press a direction again. Switching to another window clears the held directions too.
+
+The GUI sends the current directions to the driver. Releasing a key clears its direction. A brake clears all directions and centers the upper body. Both commands request zero wheel speed, and the acceleration limit determines how far the robot keeps rolling. Watch the speed readouts reach zero before measuring the distance.

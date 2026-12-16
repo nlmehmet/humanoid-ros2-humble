@@ -1,3 +1,9 @@
+# Native Gazebo keyboard control
+
+At `9e2e2c4` the wheeled Fortress GUI accepts held W/S, arrow keys, left and right steering and Space. Previously only the panel accepted keyboard input and a blurred tab could retain control. The plugin now sends direction states through the isolated bridge. Background tabs yield the browser lease.
+
+Local GUI testing measured 0.507 m forward after ↑ and 0.444 m backward after ↓. Release and Space both braked in under 0.55 simulated seconds. Both the isolated GUI test and headless Chrome test exited cleanly. All 14 wheel and 8 teleoperation checks passed. See [the guide](../docs/wheels.md) for commands and evidence. The updated shortcut target started the GUI and the live run showed motion in both directions and steering. For subsequent changes, retest switching between the panel and the Gazebo view.
+
 # Desktop demonstration
 
 The Windows shortcut targets the wheeled launcher. In the live GUI test on the cylindrical robot, the center moved from 0 to 0.90048 m, then reversed to −0.01680 m and stopped. The launcher now reconnects when another copy holds the simulation lock. A repeat launch with browser opening suppressed found the correct panel on 8766.
