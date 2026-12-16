@@ -1,3 +1,7 @@
+# Desktop demonstration
+
+The Windows shortcut targets the wheeled launcher. In the live GUI test on the cylindrical robot, the center moved from 0 to 0.90048 m, then reversed to −0.01680 m and stopped. The launcher now reconnects when another copy holds the simulation lock. A repeat launch with browser opening suppressed found the correct panel on 8766.
+
 # Cylindrical robot
 
 At `44468ed`, the round wheeled model, Chrome demo and manual driving tests passed in graphical and headless Fortress on local WSL. The [guide](../docs/wheels.md) links both summaries and the recorded motion. All 32 deterministic checks passed. Walking was unchanged. The timed reversal ended within 16 mm of the origin in both trials. Use measured distance feedback if precise docking becomes a goal.

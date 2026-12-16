@@ -6,7 +6,8 @@ The 1.15 m tall robot has a cylindrical body, two articulated cylindrical arms a
 
 1. Double-click **Start-Wheels.cmd**. Leave the console open while driving. Gazebo and the browser panel start in the same session. If the browser does not appear, wait for the launcher to print **Open** and use the address on that line. The panel uses port 8766 or falls back to 8767 when 8766 is busy.
 2. Click the control page and release any held inputs. Select **Forward and back** once and keep the browser focused. The robot rolls forward about one metre, brakes, reverses and stops. Press **Space** to cancel. Hold **W** or **S** for manual control. Both elbows start at 90° with the forearms pointing forward. Click **Greet** to raise the right arm, **Rest** to lower both arms or **90°** to restore the starting pose.
-3. Use **End simulation** to stop the robot and close the run. Each launch starts a fresh simulation. Only one control tab can drive. The session ends automatically after 30 minutes.
+3. If you closed the panel while Gazebo is still running, double-click the launcher again. It looks for the running wheeled panel on the two local ports and reopens it.
+4. Use **End simulation** to stop the robot and close the run. Each launch starts a fresh simulation. Only one control tab can drive. The session ends automatically after 30 minutes.
 
 | Action | Keyboard or panel | Standard gamepad |
 |---|---|---|
