@@ -69,25 +69,30 @@
   </xacro:macro>
   <link name="base_footprint"/>
   <xacro:mount parent="base_footprint" child="chassis" x="0" y="0" z="0.125"/>
-  <xacro:body name="chassis" x="0.50" y="0.38" z="0.12" m="9" offset="0" color="0.09 0.17 0.26 1"/>
+  <xacro:if value="${round_robot}">
+    <xacro:round_base/>
+  </xacro:if>
+  <xacro:unless value="${round_robot}">
+    <xacro:body name="chassis" x="0.50" y="0.38" z="0.12" m="9" offset="0" color="0.09 0.17 0.26 1"/>
+    <xacro:ball side="front" x="0.2"/>
+    <xacro:ball side="rear" x="-0.2"/>
+    <xacro:mount parent="chassis" child="deck" x="0" y="0" z="0.06"/>
+    <xacro:body name="deck" x="0.46" y="0.35" z="0.03" m="0.8" offset="0.015" color="0.1 0.6 0.7 1"/>
+    <xacro:mount parent="deck" child="mast" x="0" y="0" z="0.03"/>
+    <xacro:body name="mast" x="0.12" y="0.14" z="0.405" m="1.8" offset="0.2025" color="0.7 0.8 0.9 1"/>
+    <xacro:mount parent="mast" child="waist" x="0" y="0" z="0.405"/>
+    <xacro:body name="waist" x="0.14" y="0.22" z="0.04" m="0.45" offset="0.02" color="1 0.5 0.1 1"/>
+    <xacro:mount parent="waist" child="torso" x="0" y="0" z="0.04"/>
+    <xacro:mount parent="head" child="visor" x="0.063" y="0" z="0.085"/>
+    <xacro:body name="visor" x="0.006" y="0.108" z="0.046" m="0.02" offset="0" color="0.05 0.12 0.2 1"/>
+    <xacro:macro name="eye" params="side y">
+      <xacro:mount parent="visor" child="${side}_eye" x="0.004" y="${y}" z="0"/>
+      <xacro:body name="${side}_eye" x="0.002" y="0.012" z="0.022" m="0.001" offset="0" color="0.25 1 1 1"/>
+    </xacro:macro>
+    <xacro:eye side="left" y="0.026"/><xacro:eye side="right" y="-0.026"/>
+    <xacro:mount parent="chassis" child="nose" x="0.253" y="0" z="0.012"/>
+    <xacro:body name="nose" x="0.006" y="0.25" z="0.015" m="0.03" offset="0" color="1 0.5 0.1 1"/>
+  </xacro:unless>
   <xacro:drive_wheel side="left" sign="1"/>
   <xacro:drive_wheel side="right" sign="-1"/>
-  <xacro:ball side="front" x="0.2"/>
-  <xacro:ball side="rear" x="-0.2"/>
-  <xacro:mount parent="chassis" child="deck" x="0" y="0" z="0.06"/>
-  <xacro:body name="deck" x="0.46" y="0.35" z="0.03" m="0.8" offset="0.015" color="0.1 0.6 0.7 1"/>
-  <xacro:mount parent="deck" child="mast" x="0" y="0" z="0.03"/>
-  <xacro:body name="mast" x="0.12" y="0.14" z="0.405" m="1.8" offset="0.2025" color="0.7 0.8 0.9 1"/>
-  <xacro:mount parent="mast" child="waist" x="0" y="0" z="0.405"/>
-  <xacro:body name="waist" x="0.14" y="0.22" z="0.04" m="0.45" offset="0.02" color="1 0.5 0.1 1"/>
-  <xacro:mount parent="waist" child="torso" x="0" y="0" z="0.04"/>
-  <xacro:mount parent="head" child="visor" x="0.063" y="0" z="0.085"/>
-  <xacro:body name="visor" x="0.006" y="0.108" z="0.046" m="0.02" offset="0" color="0.05 0.12 0.2 1"/>
-  <xacro:macro name="eye" params="side y">
-    <xacro:mount parent="visor" child="${side}_eye" x="0.004" y="${y}" z="0"/>
-    <xacro:body name="${side}_eye" x="0.002" y="0.012" z="0.022" m="0.001" offset="0" color="0.25 1 1 1"/>
-  </xacro:macro>
-  <xacro:eye side="left" y="0.026"/><xacro:eye side="right" y="-0.026"/>
-  <xacro:mount parent="chassis" child="nose" x="0.253" y="0" z="0.012"/>
-  <xacro:body name="nose" x="0.006" y="0.25" z="0.015" m="0.03" offset="0" color="1 0.5 0.1 1"/>
 </robot>

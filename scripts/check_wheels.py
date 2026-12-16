@@ -72,10 +72,11 @@ class Model(unittest.TestCase):
         share = Path(get_package_share_directory('joint_lab'))
         path = share / 'urdf/humanoid.urdf.xacro'
         cls.config = yaml.safe_load((share / 'config/wheels.yaml').read_text())
-        def load(wheels):
+        def load(wheels, cylindrical="true"):
             return ET.fromstring(xacro.process_file(str(path), mappings=dict(
-                wheels=wheels, sense='true')).toxml())
+                wheels=wheels, sense='true', cylindrical=cylindrical)).toxml())
         cls.mobile, cls.walking = load('true'), load('false')
+        cls.legacy = load('true', 'false')
 
     def test_original_upper_body(self):
         self.assertEqual(len(self.walking.findall('joint')), 20)
@@ -83,9 +84,45 @@ class Model(unittest.TestCase):
             for tag in (['link', 'joint'] if name != 'torso' else ['link']):
                 item = name + ('_joint' if tag == 'joint' else '')
                 selector = f"{tag}[@name='{item}']"
-                self.assertEqual(ET.tostring(self.mobile.find(selector)),
+                self.assertEqual(ET.tostring(self.legacy.find(selector)),
                                  ET.tostring(self.walking.find(selector)))
         self.assertIsNone(self.mobile.find("link[@name='left_thigh']"))
+
+    def test_round_geometry_and_inertia(self):
+        expected = dict(head='sphere', torso='cylinder', chassis='cylinder')
+        for side in ('left','right'):
+            for section in ('upper_arm','forearm'):
+                expected[f'{side}_{section}']='cylinder'
+        for name, shape in expected.items():
+            link = self.mobile.find(f"link[@name='{name}']")
+            visual = link.find('visual/geometry')[0]
+            collision = link.find('collision/geometry')[0]
+            self.assertEqual(visual.tag, shape)
+            self.assertEqual(collision.tag, shape)
+            self.assertEqual(visual.attrib, collision.attrib)
+            m = float(link.find('inertial/mass').get('value'))
+            r = float(visual.get('radius'))
+            inertia = link.find('inertial/inertia')
+            if shape == 'sphere':
+                transverse = axial = .4*m*r*r
+            else:
+                h = float(visual.get('length'))
+                transverse, axial = m*(3*r*r+h*h)/12, m*r*r/2
+            for axis, value in [('ixx',transverse),('iyy',transverse),('izz',axial)]:
+                self.assertAlmostEqual(float(inertia.get(axis)),value)
+        self.assertIsNone(self.mobile.find("link[@name='mast']"))
+        self.assertIsNone(self.mobile.find("link[@name='left_thigh']"))
+
+    def test_round_robot_height(self):
+        z=0.
+        name='head'
+        while name != 'base_footprint':
+            joint=next(j for j in self.mobile.findall('joint') if j.find('child').get('link')==name)
+            origin=joint.find('origin')
+            z+=float(origin.get('xyz').split()[2])
+            name=joint.find('parent').get('link')
+        sphere=self.mobile.find("link[@name='head']/collision/geometry/sphere")
+        self.assertAlmostEqual(z+float(sphere.get('radius')),1.15)
 
     def test_interfaces(self):
         upper = self.config['upper_controller']['ros__parameters']['joints']

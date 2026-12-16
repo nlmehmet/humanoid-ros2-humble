@@ -51,6 +51,7 @@ nav button{touch-action:none;font-size:13px;font-weight:450;color:#d1e4e8;paddin
 nav b{display:block;font:600 20px/1.3 var(--mono);margin-bottom:2px;color:white}
 aside button.active,aside button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#113932}
 nav button.active b{color:inherit}
+#trip{width:100%;background:var(--mint);color:#123b35;font-size:14px;margin-bottom:8px}
 #stop{width:100%;background:#ffbe7a;color:#342411;font-weight:650;border-color:transparent;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px}
 #stop:hover{background:#ffcb93}
 #stop em{font:12px var(--mono);border:1px solid #ac763f;border-radius:5px;padding:2px 6px}
@@ -91,6 +92,7 @@ footer a{color:inherit}
   <button id="WA"><b>W + A</b>Curve left</button><button id="W"><b>W</b>Forward</button><button id="WD"><b>W + D</b>Curve right</button>
   <button id="A"><b>A</b>Turn left</button><button id="S"><b>S</b>Reverse</button><button id="D"><b>D</b>Turn right</button>
  </nav>
+ <button id="trip" disabled>▶ &nbsp; Forward and back</button>
  <button id="stop"><span>■ &nbsp; Stop</span><em>Space</em></button>
  <hr>
  <h2>Head</h2>
@@ -107,9 +109,22 @@ footer a{color:inherit}
 const el=id=>document.getElementById(id), client=crypto.randomUUID()
 const held=new Set(), touch=new Map(), dirs=['WA','W','WD','A','S','D']
 let blocked=true, finish=false, busy=false, space=false, padIndex=null, arms='ready', head='center', last=null
-let stopped=false, timer, display=()=>{}
+let stopped=false, timer, display=()=>{}, trip=null
+el('trip').onclick=()=>{
+  if(trip){halt();return}
+  if(!last?.armed || held.size || touch.size || space || last.stale || blocked)return
+  trip={t:last.t,x:last.x,y:last.y,yaw:last.yaw}
+  send()
+}
+// Follow simulation time. A manual command always takes priority.
+function tripKey(){
+  if(!trip)return ''
+  const t=last.t-trip.t
+  if(t>=6.4){trip=null;return ''}
+  return t<2.3?'W':t<3.25?'':t<5.55?'S':''
+}
 function halt(){
-  held.clear();touch.clear();blocked=true;arms='ready';head='center';send()
+  trip=null;held.clear();touch.clear();blocked=true;arms='ready';head='center';send()
 }
 function keyName(code){
   return ({ArrowUp:'W',ArrowDown:'S',ArrowLeft:'A',ArrowRight:'D'})[code] ||
@@ -150,7 +165,9 @@ function controls(){
   el('pad').textContent=p?(enable?'Enabled':'Connected'):'Disconnected'
   const stop=blocked||space||document.hidden||!document.hasFocus()
   blocked=false
-  const keys=[...new Set([...held,...touch.values()])].join('')
+  const manual=[...new Set([...held,...touch.values()])].join('')
+  if(stop || manual || enable || finish || !last?.armed || last.stale)trip=null
+  const keys=manual||tripKey()
   return {client,keys,axes:p?[p.axes[0]||0,p.axes[1]||0,p.axes[2]||0]:[0,0,0],enable,head,arms,
           action:finish?'finish':stop?'stop':'drive'}
 }
@@ -158,22 +175,25 @@ function phase(text,ok=false){
   el('phase').textContent=text;el('phase').classList.toggle('ok',ok)
 }
 function render(s){
-  if(s.busy){phase('In use');el('status').textContent='Another tab has control. Close it first.';return}
+  if(s.busy){trip=null;el('trip').disabled=true;phase('In use');el('status').textContent='Another tab has control. Close it first.';return}
   if(s.t==null)return
   last=s
   const [v,,w]=s.velocity, moving=s.rates.some(r=>Math.abs(r)>.04)
   const ending=s.finished||s.ending
   phase(ending?'Ending':s.stale?'Paused':moving?'Driving':'Stationary',!s.stale&&!ending)
-  el('source').textContent=(v||w)?s.source.toUpperCase():''
+  el('trip').disabled=!s.armed || s.stale || ending || (!trip && (moving || !!v || !!w))
+  el('trip').textContent=trip?'Cancel run':'▶  Forward and back'
+  el('source').textContent=trip?'DEMO':(v||w)?s.source.toUpperCase():''
   el('status').textContent=ending?'Stopping the robot…':s.stale?'Check Gazebo and resume the simulation.':
     !s.armed?'Focus here and release all controls to drive.':
-    v||w?'Release to brake. Combine keys to steer.':'Hold a key or button. Q and E also turn.'
+    trip?(v>0?'Moving forward':v<0?'Moving backward':'Braking…'):
+    v||w?'Release to brake. Space stops and resets the arms.':'Hold W for forward or S for reverse.'
   el('clock').textContent='SIM  '+s.t.toFixed(1)+' s'
   for(const [id,num,unit] of [['x',s.x,'m'],['y',s.y,'m'],['yaw',s.yaw*180/Math.PI,'°'],['left',s.rates[0],'rad/s'],['right',s.rates[1],'rad/s']]){
     const digits=id==='yaw'?1:2
     el(id).innerHTML=Number(num.toFixed(digits)).toFixed(digits)+' <span>'+unit+'</span>'
   }
-  const pressed=[...held,...touch.values()].join('').replaceAll('Q','A').replaceAll('E','D')
+  const pressed=trip?(v>0?'W':v<0?'S':''):[...held,...touch.values()].join('').replaceAll('Q','A').replaceAll('E','D')
   const curve=pressed.includes('W')?(pressed.includes('A')?'WA':pressed.includes('D')?'WD':''):''
   for(const k of dirs)el(k).classList.toggle('active',s.armed&&(curve?curve===k:pressed.includes(k)))
   for(const group of ['head','arms'])for(const b of el(group).children)b.setAttribute('aria-pressed',String(b.value===s[group]))
@@ -193,8 +213,8 @@ async function send(){
       for(const b of document.querySelectorAll('button:not(#view)'))b.disabled=true
     }
   }catch{
-    held.clear();touch.clear();blocked=true;head='center';arms='ready'
-    phase('Offline');el('status').textContent='Waiting for the simulator. Release controls.'
+    trip=null;held.clear();touch.clear();blocked=true;head='center';arms='ready'
+    el('trip').disabled=true;phase('Offline');el('status').textContent='Waiting for the simulator. Release controls.'
     for(const k of dirs)el(k).classList.remove('active')
   }finally{busy=false}
 }
@@ -228,12 +248,12 @@ async function init(){
      const r=Number(p.getAttribute('radius'))
      let geo
      if(p.tagName==='box')geo=new T.BoxGeometry(...vec(p,'size'))
-     if(p.tagName==='sphere')geo=new T.SphereGeometry(r,32,20)
+     if(p.tagName==='sphere')geo=new T.SphereGeometry(r,64,42)
      if(p.tagName==='cylinder')geo=new T.CylinderGeometry(r,r,Number(p.getAttribute('length')),56).rotateX(Math.PI/2)
      const rgb=vec(shape.querySelector('color'),'rgba','0.7 0.7 0.7 1')
      const color=new T.Color().setRGB(rgb[0],rgb[1],rgb[2],T.SRGBColorSpace)
-     const paint=new T.MeshStandardMaterial({color,metalness:.09,roughness:.62})
-     if(name.endsWith('eye'))paint.emissive.copy(color).multiplyScalar(.65)
+     const paint=new T.MeshStandardMaterial({color,metalness:.12,roughness:.46})
+     if(shape.querySelector('material')?.getAttribute('name')?.endsWith('_eye_paint'))paint.emissive.copy(color).multiplyScalar(.65)
      const mesh=new T.Mesh(geo,paint)
      position(mesh,shape);group.add(mesh)
      if(p.tagName==='box'){
@@ -260,7 +280,7 @@ async function init(){
  const rim=new T.DirectionalLight(0xe8fcff,1.1)
  rim.position.set(-2,-1,3);scene.add(rim)
  const grid=new T.GridHelper(20,80,0x65848c,0x83a3aa)
- grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.20
+ grid.rotation.x=Math.PI/2;grid.material.transparent=true;grid.material.opacity=.16
  grid.position.z=-.003;scene.add(grid)
  const fade=document.createElement('canvas')
  fade.width=fade.height=128
@@ -276,10 +296,10 @@ async function init(){
  }
  const history=[],trail=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x139583}))
  scene.add(trail)
- let angle=.61,pitch=.26,zoom=1,dirty=true,prev='',drag=null
+ let angle=-.69,pitch=.20,zoom=1.06,dirty=true,prev='',drag=null
  function draw(s){
    if(!s)return
-   const key=[s.x,s.y,s.yaw,...Object.values(s.joints)].map(v=>Math.round(v*1000)).join(' ')
+   const key=[Number(!!trip),s.x,s.y,s.yaw,...Object.values(s.joints)].map(v=>Math.round(v*1000)).join(' ')
    if(!dirty&&key===prev)return
    dirty=false;prev=key
    for(const [k,[part,axis]] of Object.entries(motors))part.quaternion.setFromAxisAngle(axis,s.joints[k])
@@ -292,9 +312,10 @@ async function init(){
      trail.geometry.dispose()
      trail.geometry=new T.BufferGeometry().setFromPoints(history)
    }
-   const focus=new V(s.x,s.y,.52)
+   const focus=new V(s.x,s.y,.555)
+   if(trip)focus.set(trip.x+.48*Math.cos(trip.yaw),trip.y+.48*Math.sin(trip.yaw),.555)
    camera.position.copy(focus).add(new V().set(Math.cos(angle)*Math.cos(pitch),Math.sin(angle)*Math.cos(pitch),Math.sin(pitch)).multiplyScalar(5))
-   camera.zoom=zoom;camera.updateProjectionMatrix();camera.lookAt(focus)
+   camera.zoom=trip?Math.min(zoom,camera.right/.97):zoom;camera.updateProjectionMatrix();camera.lookAt(focus)
    renderer.render(scene,camera)
  }
  function redraw(){dirty=true;draw(last)}
@@ -314,7 +335,7 @@ async function init(){
    drag=[e.clientX,e.clientY];redraw()
  }
  canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(2.6,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)));redraw()}
- el('view').onclick=()=>{angle=(last?.yaw||0)+.61;pitch=.26;zoom=1;redraw()}
+ el('view').onclick=()=>{angle=(last?.yaw||0)-.69;pitch=.20;zoom=1.06;redraw()}
  el('feedback').hidden=true
  display=draw;redraw()
 }

@@ -43,7 +43,7 @@ async function exercise(p){
     report.stops.push({label,braking_s:still.t-a.t,drift_m:drift,drift_rad:yaw})
     return b
   }
-  const initial=await until(s=>s.armed,'arm')
+  await until(s=>s.armed,'arm')
   await p.waitForSelector('#scene canvas',{timeout:9000})
   const rightAngles=s=>s.arms==='ready' && ['left','right'].every(side=>
     Math.abs(s.joints[side+'_forearm_joint']+Math.PI/2)<.0001 &&
@@ -51,6 +51,20 @@ async function exercise(p){
     Math.abs(s.joints[side+'_upper_arm_joint'])<.0001)
   const angles=s=>['left','right'].map(side=>-s.joints[side+'_forearm_joint']*180/Math.PI)
   report.starting_elbows_deg=angles(await until(rightAngles,'initial elbow angles'))
+  const start=await state()
+  await p.click('#trip')
+  const outgoing=await until(s=>s.x-start.x>.38 && s.rates.every(v=>v>3.5),'demo forward')
+  let far=outgoing
+  const incoming=await until(s=>{
+    if(s.x>far.x)far=s
+    return s.rates.every(v=>v< -3.5)&&far.x-s.x>.35
+  },'demo reverse')
+  await p.waitForFunction(()=>trip===null,null,{timeout:14000})
+  const initial=await until(s=>s.rates.every(v=>Math.abs(v)<.02),'demo stopped')
+  assert(far.x-start.x>.86 && far.x-initial.x>.86 && norm(initial,start)<.085)
+  assert(Math.abs(delta(initial,start))<.01 && Math.abs(incoming.y-start.y)<.01)
+  report.demo={start_s:start.t,end_s:initial.t,forward_m:far.x-start.x,
+    reverse_m:far.x-initial.x,final_error_m:norm(initial,start)}
   await p.click('#arms [value=greet]')
   await p.click('#head [value=left]')
   const pose=await until(s=>Math.abs(s.joints.right_forearm_joint+1.83)<.02 &&
