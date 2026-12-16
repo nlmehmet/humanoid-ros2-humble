@@ -1,0 +1,93 @@
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- ENU-style body frame: +X forward, +Y left, +Z up. Lengths in m. -->
+  <xacro:macro name="mount" params="parent child x y z">
+    <joint name="${child}_mount" type="fixed">
+      <parent link="${parent}"/><child link="${child}"/><origin xyz="${x} ${y} ${z}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="drive_wheel" params="side sign">
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="chassis"/><child link="${side}_wheel"/>
+      <origin xyz="0 ${sign*0.23} -0.025"/><axis xyz="0 1 0"/>
+      <limit effort="6" velocity="8"/><dynamics damping="0.025"/>
+    </joint>
+    <link name="${side}_wheel">
+      <inertial>
+        <mass value="0.8"/>
+        <inertia ixx="${0.8*(3*0.1**2+0.055**2)/12}" iyy="0.004"
+                 izz="${0.8*(3*0.1**2+0.055**2)/12}" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="0.1" length="0.055"/></geometry>
+      </collision>
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="0.1" length="0.055"/></geometry>
+        <material name="${side}_rubber"><color rgba="0.065 0.085 0.12 1"/></material>
+      </visual>
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="0.068" length="0.06"/></geometry>
+        <material name="${side}_rim"><color rgba="0.62 0.77 0.86 1"/></material>
+      </visual>
+      <visual>
+        <origin rpy="${pi/2} 0 0" xyz="0 ${-sign*0.012} 0"/>
+        <geometry><cylinder radius="0.035" length="0.09"/></geometry>
+        <material name="${side}_hub"><color rgba="0.12 0.27 0.44 1"/></material>
+      </visual>
+      <visual>
+        <origin xyz="0 ${sign*0.031} 0.048"/>
+        <geometry><box size="0.012 0.004 0.024"/></geometry>
+        <material name="${side}_index"><color rgba="1 0.5 0.1 1"/></material>
+      </visual>
+    </link>
+    <gazebo reference="${side}_wheel"><mu1>1</mu1><mu2>1</mu2></gazebo>
+  </xacro:macro>
+  <!-- Low-friction spherical skid contacts approximate passive ball casters. -->
+  <xacro:macro name="ball" params="side x">
+    <xacro:mount parent="chassis" child="${side}_ball" x="${x}" y="0" z="-0.085"/>
+    <link name="${side}_ball">
+      <inertial>
+        <mass value="0.15"/>
+        <inertia ixx="0.000096" iyy="0.000096" izz="0.000096" ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual><geometry><sphere radius="0.04"/></geometry>
+        <material name="${side}_ball_paint"><color rgba="0.32 0.38 0.45 1"/></material>
+      </visual>
+      <collision><geometry><sphere radius="0.04"/></geometry></collision>
+    </link>
+    <gazebo reference="${side}_ball"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo>
+  </xacro:macro>
+  <xacro:macro name="wheel_motor" params="side">
+    <joint name="${side}_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-8</param><param name="max">8</param>
+      </command_interface>
+      <state_interface name="position"/><state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <link name="base_footprint"/>
+  <xacro:mount parent="base_footprint" child="chassis" x="0" y="0" z="0.125"/>
+  <xacro:body name="chassis" x="0.50" y="0.38" z="0.12" m="9" offset="0" color="0.09 0.17 0.26 1"/>
+  <xacro:drive_wheel side="left" sign="1"/>
+  <xacro:drive_wheel side="right" sign="-1"/>
+  <xacro:ball side="front" x="0.2"/>
+  <xacro:ball side="rear" x="-0.2"/>
+  <xacro:mount parent="chassis" child="deck" x="0" y="0" z="0.06"/>
+  <xacro:body name="deck" x="0.46" y="0.35" z="0.03" m="0.8" offset="0.015" color="0.1 0.6 0.7 1"/>
+  <xacro:mount parent="deck" child="mast" x="0" y="0" z="0.03"/>
+  <xacro:body name="mast" x="0.12" y="0.14" z="0.405" m="1.8" offset="0.2025" color="0.7 0.8 0.9 1"/>
+  <xacro:mount parent="mast" child="waist" x="0" y="0" z="0.405"/>
+  <xacro:body name="waist" x="0.14" y="0.22" z="0.04" m="0.45" offset="0.02" color="1 0.5 0.1 1"/>
+  <xacro:mount parent="waist" child="torso" x="0" y="0" z="0.04"/>
+  <xacro:mount parent="head" child="visor" x="0.063" y="0" z="0.085"/>
+  <xacro:body name="visor" x="0.006" y="0.108" z="0.046" m="0.02" offset="0" color="0.05 0.12 0.2 1"/>
+  <xacro:macro name="eye" params="side y">
+    <xacro:mount parent="visor" child="${side}_eye" x="0.004" y="${y}" z="0"/>
+    <xacro:body name="${side}_eye" x="0.002" y="0.012" z="0.022" m="0.001" offset="0" color="0.25 1 1 1"/>
+  </xacro:macro>
+  <xacro:eye side="left" y="0.026"/><xacro:eye side="right" y="-0.026"/>
+  <xacro:mount parent="chassis" child="nose" x="0.253" y="0" z="0.012"/>
+  <xacro:body name="nose" x="0.006" y="0.25" z="0.015" m="0.03" offset="0" color="1 0.5 0.1 1"/>
+</robot>
