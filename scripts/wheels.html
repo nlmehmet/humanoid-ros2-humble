@@ -153,6 +153,7 @@ for(const k of dirs){
 for(const b of el('head').children)b.onclick=()=>{head=b.value;send()}
 for(const b of el('arms').children)b.onclick=()=>{arms=b.value;send()}
 addEventListener('blur',()=>{space=false;halt()})
+addEventListener('focus',()=>{held.clear();touch.clear();space=false;blocked=false;send()})
 addEventListener('pagehide',halt)
 addEventListener('gamepaddisconnected',halt)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
@@ -163,13 +164,14 @@ function controls(){
   if((p?.index??null)!==padIndex){blocked=true;padIndex=p?.index??null}
   const enable=!!p?.buttons[4]?.pressed
   el('pad').textContent=p?(enable?'Enabled':'Connected'):'Disconnected'
-  const stop=blocked||space||document.hidden||!document.hasFocus()
+  const watch=document.hidden||!document.hasFocus()
+  const stop=blocked||space||watch
   blocked=false
   const manual=[...new Set([...held,...touch.values()])].join('')
   if(stop || manual || enable || finish || !last?.armed || last.stale)trip=null
   const keys=manual||tripKey()
   return {client,keys,axes:p?[p.axes[0]||0,p.axes[1]||0,p.axes[2]||0]:[0,0,0],enable,head,arms,
-          action:finish?'finish':stop?'stop':'drive'}
+          action:finish?'finish':watch?'watch':stop?'stop':'drive'}
 }
 function phase(text,ok=false){
   el('phase').textContent=text;el('phase').classList.toggle('ok',ok)
@@ -178,14 +180,15 @@ function render(s){
   if(s.busy){trip=null;el('trip').disabled=true;phase('In use');el('status').textContent='Another tab has control. Close it first.';return}
   if(s.t==null)return
   last=s
-  const [v,,w]=s.velocity, moving=s.rates.some(r=>Math.abs(r)>.04)
+  const [v,,w]=s.native||s.velocity, moving=s.rates.some(r=>Math.abs(r)>.04)
   const ending=s.finished||s.ending
   phase(ending?'Ending':s.stale?'Paused':moving?'Driving':'Stationary',!s.stale&&!ending)
   el('trip').disabled=!s.armed || s.stale || ending || (!trip && (moving || !!v || !!w))
   el('trip').textContent=trip?'Cancel run':'▶  Forward and back'
-  el('source').textContent=trip?'DEMO':(v||w)?s.source.toUpperCase():''
+  el('source').textContent=s.native?'GAZEBO':trip?'DEMO':(v||w)?s.source.toUpperCase():''
   el('status').textContent=ending?'Stopping the robot…':s.stale?'Check Gazebo and resume the simulation.':
-    !s.armed?'Focus here and release all controls to drive.':
+    s.native?'Driving from Gazebo. Release the keys to brake.':
+    !s.armed?'Click the Gazebo view or this page, then hold W or S.':
     trip?(v>0?'Moving forward':v<0?'Moving backward':'Braking…'):
     v||w?'Release to brake. Space stops and resets the arms.':'Hold W for forward or S for reverse.'
   el('clock').textContent='SIM  '+s.t.toFixed(1)+' s'

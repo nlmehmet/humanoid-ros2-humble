@@ -13,6 +13,7 @@ from geometry_msgs.msg import Twist
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
+from std_msgs.msg import Int32
 from tf2_msgs.msg import TFMessage
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 import xacro
@@ -38,12 +39,14 @@ class WheelHandler(Handler):
 
 
 class Driver(Node):
-    def __init__(self):
+    def __init__(self, controls):
         super().__init__('wheel_driver')
         self.drive = self.create_publisher(Twist, '/drive/cmd_vel_unstamped', 1)
         self.upper = self.create_publisher(JointTrajectory, '/upper_controller/joint_trajectory', 1)
         self.create_subscription(TFMessage, '/world/empty/dynamic_pose/info', self.pose_cb, 1)
         self.create_subscription(JointState, '/joint_states', self.joint_cb, 1)
+        self.create_subscription(Int32, '/wheels/intent',
+                                 lambda msg: controls.native(msg.data, time.monotonic()), 1)
         self.last_pose = self.last_joint = -math.inf
         self.t = -1.
         self.max_tilt = 0.
@@ -109,6 +112,7 @@ class Driver(Node):
             if age > .4:
                 with controls.lock:
                     controls.stop('stale')
+                    controls.disarm_native()
                 velocity, source, head, arms = ZERO, 'stale', 'center', DEFAULT_ARMS
             if age > 10:
                 raise TimeoutError('No Gazebo feedback for 10 seconds. Is simulation paused?')
@@ -122,6 +126,7 @@ class Driver(Node):
             self.command(velocity, head, arms)
             controls.status = dict(t=self.t, x=self.x, y=self.y, yaw=self.yaw, tilt=self.tilt,
                                    peak=self.max_tilt, rates=self.rates, joints=self.joints,
+                                   native=list(velocity) if source == 'gazebo' else None,
                                    head=head, arms=arms, stale=age > .4, ending=finish_at is not None)
             writer.writerow([self.t, source, velocity[0], velocity[2], self.x, self.y, self.z,
                              self.yaw, self.tilt, *self.rates, head, arms, *self.joints.values()])
@@ -147,8 +152,8 @@ def main():
     if os.getenv('ROS_LOCALHOST_ONLY') != '1' or not os.getenv('IGN_PARTITION', '').startswith('wheels-'):
         parser.error('Run scripts/run_wheels in an isolated world')
     rclpy.init()
-    node = Driver()
     controls = WheelControls()
+    node = Driver(controls)
     try:
         node.wait_ready()
         with open_panel(args.port, controls) as panel, open('drive.csv', 'x') as log:

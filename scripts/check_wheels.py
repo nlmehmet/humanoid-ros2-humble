@@ -26,6 +26,58 @@ class Input(unittest.TestCase):
             self.assertEqual(motion(packet('W'+right))[0], (.42, 0., -1.2))
             self.assertEqual(motion(packet('WS'+left+right))[0], ZERO)
 
+    def test_gazebo_key_hold_release_and_brake(self):
+        c = WheelControls()
+        c.native(1, .01)
+        self.assertEqual(c.sample(.02)[0], ZERO)  # starting with a held key
+        c.native(0, .03)
+        for i, k in enumerate(['W', 'S', 'A', 'D', 'WA', 'SD', 'WS', 'AD']):
+            t = .04 + .02*i
+            c.native(sum(1 << 'WSAD'.index(a) for a in k), t)
+            self.assertEqual(c.sample(t)[:2], (motion(packet(k))[0], 'gazebo'))
+        c.native(16, .21)
+        self.assertEqual(c.sample(.22)[0], ZERO)
+        c.native(1, .23)
+        self.assertEqual(c.sample(.24)[0], ZERO)
+        c.native(0, .25)
+        c.native(2, .30)
+        self.assertLess(c.sample(.31)[0][0], 0.)
+        c.native(0, .32)
+        self.assertEqual(c.sample(.33)[0], ZERO)
+
+    def test_gazebo_timeout_and_finish(self):
+        c = WheelControls()
+        c.native(0, 0.)
+        c.native(1, .1)
+        self.assertGreater(c.sample(.2)[0][0], 0.)
+        self.assertEqual(c.sample(.2+TIMEOUT)[0], ZERO)
+        c.native(1, .3+TIMEOUT)
+        self.assertEqual(c.sample(.3+TIMEOUT)[0], ZERO)
+        c.native(0, .7)
+        c.native(1, .8)
+        self.assertGreater(c.sample(.81)[0][0], 0.)
+        c.receive(dict(packet(), action='finish'), .82)
+        self.assertEqual(c.sample(.83)[0], ZERO)
+        self.assertTrue(c.sample(.83)[2])
+
+    def test_gazebo_and_background_tabs(self):
+        c = WheelControls()
+        c.receive(packet(), 0.)
+        c.receive(packet('S'), .01)
+        c.native(0, .02)
+        self.assertLess(c.sample(.03)[0][0], 0.)
+        c.receive(dict(packet(), action='watch'), .04)
+        self.assertEqual(c.sample(.05)[0], ZERO)
+        c.native(1, .06)
+        c.receive(dict(packet(), action='stop'), .07)
+        self.assertGreater(c.sample(.08)[0][0], 0.)
+        c.native(0, .09)
+        self.assertEqual(c.sample(.10)[0], ZERO)
+        self.assertTrue(c.receive(dict(packet(), client='other'), .11)['armed'])
+        c.receive(dict(packet('W'), client='other'), .12)
+        c.receive(dict(packet(), action='stop'), .13)
+        self.assertGreater(c.sample(.14)[0][0], 0.)
+
     def test_pad_enable_and_dead_zone(self):
         self.assertEqual(motion(packet(axes=[1,-1,1]))[0], ZERO)
         self.assertEqual(motion(packet(axes=[1,.15,-.08], enable=True))[0], ZERO)
