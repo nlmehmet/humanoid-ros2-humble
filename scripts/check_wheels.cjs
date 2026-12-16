@@ -108,7 +108,9 @@ async function exercise(p){
   await p.unroute('**/drive')
   const after=await until(s=>s.t>cutoff.t && !s.velocity[0],'lost command')
   report.outage_travel_m=norm(after,cutoff)
-  await stop('network loss')
+  const recovered=await stop('network loss')
+  assert(norm(recovered,cutoff)<.38)
+  report.stops.at(-1).braking_s=null // panel offline during braking, use drive.csv
   await key.up('w')
   report.peak_tilt_rad=(await state()).peak
   assert(report.peak_tilt_rad<.1)

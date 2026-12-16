@@ -12,6 +12,7 @@ python3 scripts/check_geometry.py
 python3 scripts/check_wrenches.py
 python3 scripts/check_actor.py
 python3 scripts/check_teleop.py
+python3 scripts/check_wheels.py
 for table in evidence/*/transfers.csv; do
     python3 scripts/replay.py "$(dirname "$table")" /tmp/replayed.csv
     diff -q /tmp/replayed.csv "$table"

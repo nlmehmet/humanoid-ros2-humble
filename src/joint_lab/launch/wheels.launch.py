@@ -23,7 +23,7 @@ def spawn(context):
     rviz = LaunchConfiguration('rviz').perform(context) == 'true'
     urdf = xacro.process_file(str(share / 'urdf/humanoid.urdf.xacro'),
                               mappings={'wheels': 'true', 'sense': 'true'}).toxml()
-    command = ['ign', 'gazebo', '-r', str(share / 'config/lab.sdf')]
+    command = ['ign', 'gazebo', '-r', str(share / 'config/wheels.sdf')]
     if not gui:
         command.append('-s')
     else:
@@ -33,7 +33,7 @@ def spawn(context):
             import re
             from tempfile import NamedTemporaryFile
             config = re.sub(r'<camera_pose>.*?</camera_pose>',
-                            '<camera_pose>2.6 -2.9 1.95 0 0.34 2.30</camera_pose>',
+                            '<camera_pose>3.0 2.6 1.78 0 0.30 -2.43</camera_pose>',
                             defaults[-1].read_text().replace('show_again="true"', 'show_again="false"'))
             with NamedTemporaryFile('w', suffix='.config', dir=Path.cwd(), delete=False) as f:
                 f.write(config)
