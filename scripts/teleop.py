@@ -165,8 +165,13 @@ def main():
     actor = AnklePolicy(args.actor)
     rclpy.init()
     try:
-        with (open('trial.csv', 'x') as stream, open('support.csv', 'x') as extra,
-              open('motion.csv', 'x') as audit, open('commands.csv', 'x') as events):
+        # Buffer the bounded 15-minute trial. A filesystem stall during a
+        # support transfer can postpone the next trajectory command.
+        mib = 1024**2
+        with (open('trial.csv', 'x', buffering=32*mib) as stream,
+              open('support.csv', 'x', buffering=8*mib) as extra,
+              open('motion.csv', 'x', buffering=16*mib) as audit,
+              open('commands.csv', 'x', buffering=8*mib) as events):
             trial = LiveTrial(stream, extra, audit, actor)
             trial.run_live(Controls(), events, args.port)
     finally:

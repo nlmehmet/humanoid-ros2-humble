@@ -108,3 +108,44 @@ continuing the next trajectory. The browser test allows three seconds for a
 new browser process to start. The loopback socket has a separate idle timeout.
 The 350 ms command watchdog, six-sample landing window, load thresholds,
 direction, slip and tracking checks are unchanged.
+
+## Buffered run on the PR
+
+At `26323dc` the first 24 transfers passed. During the next swing a gap of
+0.742 simulated seconds between control samples preceded a missed load window.
+The trial aborted. Host I/O pressure was high. That observation alone does
+not establish a cause. The follow-up buffers the four CSV streams to reduce
+blocking writes during motion. No acceptance bound changed.
+
+The following headless test used the buffered controller in this change on
+top of `26323dc`. From Windows, Edge 159 and Playwright 1.62.1 drove the
+[full sequence](teleop.md#reproduce-the-checks). Both the browser test and
+the launcher exited successfully. One world, 30 checked transfers. The first
+12 used keyboard events and the next 12 used synthetic gamepad inputs.
+Values are signed base travel in the initial frame of each segment or change
+in yaw. Times are from the accepted zero command to the first browser-observed
+hold in simulated seconds.
+
+| Direction | Keyboard | Time (s) | Gamepad | Time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Forward (m) | +0.09525 | 4.141 | +0.09403 | 4.093 |
+| Backward (m) | −0.09279 | 4.156 | −0.09282 | 4.108 |
+| Left (m) | +0.05034 | 3.920 | +0.05052 | 4.095 |
+| Right (m) | −0.05149 | 4.146 | −0.05208 | 4.177 |
+| Left turn (rad) | +0.13275 | 4.087 | +0.13021 | 4.115 |
+| Right turn (rad) | −0.13287 | 4.154 | −0.13286 | 4.174 |
+
+Space stopped S, interrupted HTTP traffic stopped A, a blur event stopped D
+and removing the pad during its left turn disarmed it. The other segments
+stopped on key or enable release. Deflected sticks without enable produced
+no stride. During the last six transfers a W to S change while walking
+produced +0.18832 m and then −0.18532 m. The final release took 4.965 s
+to reach hold. The largest horizontal drift measured by the browser over
+the next half second was 0.52 mm.
+
+The largest sample interval was 25 ms. Peak stance slip was 6.29 mm,
+minimum peak swing clearance was 34.04 mm and the largest per-step tracking
+RMS was 0.01187 rad. Maximum tilt was 0.01052 rad, minimum root height
+was 0.60997 m. Scheduling stalls or missing force pairs can still abort a
+trial. These measurements describe this level-ground run, without a hard
+real-time guarantee.

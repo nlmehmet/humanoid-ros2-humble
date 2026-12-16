@@ -6,6 +6,8 @@ Branch `feature/gazebo-teleop` builds on integrated `e8861fd`. [Protocol](../doc
 
 At `17fc2d4` [headless CI](https://github.com/nlmehmet/humanoid-ros2-humble/actions/runs/49729278498) passed. A direct GUI shutdown in a development run exposed a wait for missing joint timestamps. The steady-clock fix raised the expected timeout in an isolated no-world test. See [PR 10](https://github.com/nlmehmet/humanoid-ros2-humble/pull/10) for the final run and current status.
 
+At `26323dc` a 742 ms sensor gap preceded a rejected landing on step 25. With buffered telemetry, the [mixed test](../docs/teleop-results.md#buffered-run-on-the-pr) completed all 30 transfers, including a live reversal. Peak stance slip was 6.29 mm. Keep the force checks in place. Next repeat under varied host load and verify input with a physical gamepad.
+
 # Integrated simulation checkpoint
 
 The integration combines v0.1.0 (2132c99) through its descendants, AI locomotion (b196204), whole-body motion (6138b12) and wrench validation (a4b8096). [Commands, results and limits](../docs/integrated.md) describe the local Ubuntu 22.04 run of the merged source before committing. Earlier branch checkpoints follow for historical context.

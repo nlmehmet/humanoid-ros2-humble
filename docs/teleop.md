@@ -114,6 +114,8 @@ standard gamepad samples for `navigator.getGamepads()`. It checks measured
 motion, transfer counts, stop reasons, settling delay, drift and a live reversal.
 The missing-packet case interrupts HTTP traffic for 650 ms. A successful run
 ends the simulation. If an assertion fails, reopen the page and end the run.
+The CSV files are buffered in memory (up to 64 MiB) and flush on exit.
+A forced kill can lose samples. Use the page for live feedback.
 Inspect `commands.csv` for the applied input, phase, transfer count and world
 pose. See `teleop.log` for each swing and `trial.csv`, `support.csv` and
 `motion.csv` for the sensed trial. Keep these files and weights out of Git.
