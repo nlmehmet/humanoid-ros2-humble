@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}
 :root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#162e39;background:#eef2f2;--mint:#78e4c6;--dark:#132c36;--line:#d4dfe0;--mono:Consolas,monospace}
+button:disabled{opacity:.55;cursor:default}
 body{margin:0 auto;max-width:1320px;padding:clamp(12px,3vw,36px)}
 header,.row,.brand,.stat,.stack,.actions{display:flex;align-items:center;gap:12px}
 header,.row{justify-content:space-between}
@@ -87,7 +88,7 @@ footer a{color:inherit}
  <div class="row"><h2>Drive</h2><span id="source"></span></div>
  <p id="status" role="status">Waiting for the simulator</p>
  <nav aria-label="Hold to drive">
-  <button id="Q"><b>Q</b>Turn left</button><button id="W"><b>W</b>Forward</button><button id="E"><b>E</b>Turn right</button>
+  <button id="WA"><b>W + A</b>Curve left</button><button id="W"><b>W</b>Forward</button><button id="WD"><b>W + D</b>Curve right</button>
   <button id="A"><b>A</b>Turn left</button><button id="S"><b>S</b>Reverse</button><button id="D"><b>D</b>Turn right</button>
  </nav>
  <button id="stop"><span>■ &nbsp; Stop</span><em>Space</em></button>
@@ -104,7 +105,7 @@ footer a{color:inherit}
 <footer><span>Simulation only &nbsp; · &nbsp; 8 upper joints &nbsp; · &nbsp; 2 drive wheels</span><span>World pose from Gazebo &nbsp; · &nbsp; <a href="/three-LICENSE.txt" target="_blank" rel="noopener">Three.js</a></span></footer>
 <script>
 const el=id=>document.getElementById(id), client=crypto.randomUUID()
-const held=new Set(), touch=new Map(), dirs='QWEASD'
+const held=new Set(), touch=new Map(), dirs=['WA','W','WD','A','S','D']
 let blocked=true, finish=false, busy=false, space=false, padIndex=null, arms='rest', head='center', last=null
 let stopped=false, timer, display=()=>{}
 function halt(){
@@ -123,6 +124,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>{
   if(e.code==='Space')space=false
+  if(e.key==='Enter')for(const k of dirs)held.delete(k)
   held.delete(keyName(e.code));send()
 })
 for(const k of dirs){
@@ -165,15 +167,17 @@ function render(s){
   el('source').textContent=(v||w)?s.source.toUpperCase():''
   el('status').textContent=ending?'Stopping the robot…':s.stale?'Check Gazebo and resume the simulation.':
     !s.armed?'Focus here and release all controls to drive.':
-    v||w?'Release to brake. Combine keys to steer.':'Hold a key or button. Combine W + A to curve.'
+    v||w?'Release to brake. Combine keys to steer.':'Hold a key or button. Q and E also turn.'
   el('clock').textContent='SIM  '+s.t.toFixed(1)+' s'
   for(const [id,num,unit] of [['x',s.x,'m'],['y',s.y,'m'],['yaw',s.yaw*180/Math.PI,'°'],['left',s.rates[0],'rad/s'],['right',s.rates[1],'rad/s']]){
     const digits=id==='yaw'?1:2
     el(id).innerHTML=Number(num.toFixed(digits)).toFixed(digits)+' <span>'+unit+'</span>'
   }
-  for(const k of dirs)el(k).classList.toggle('active',s.armed&&(held.has(k)||[...touch.values()].includes(k)))
+  const pressed=[...held,...touch.values()].join('').replaceAll('Q','A').replaceAll('E','D')
+  const curve=pressed.includes('W')?(pressed.includes('A')?'WA':pressed.includes('D')?'WD':''):''
+  for(const k of dirs)el(k).classList.toggle('active',s.armed&&(curve?curve===k:pressed.includes(k)))
   for(const group of ['head','arms'])for(const b of el(group).children)b.setAttribute('aria-pressed',String(b.value===s[group]))
-  display(s)
+  try{display(s)}catch(err){display=()=>{};console.error(err)}
 }
 async function send(){
   if(busy||stopped)return
@@ -183,7 +187,11 @@ async function send(){
     if(!r.ok)throw Error(r.status)
     const data=await r.json()
     render(data)
-    if(data.finished||data.ending){stopped=true;clearInterval(timer);phase('Session ending');el('status').textContent='Check the launcher for the final result.'}
+    if(data.finished||data.ending){
+      stopped=true;clearInterval(timer);phase('Session ended')
+      el('status').textContent='Run the launcher to start a new session.'
+      for(const b of document.querySelectorAll('button:not(#view)'))b.disabled=true
+    }
   }catch{
     held.clear();touch.clear();blocked=true;head='center';arms='rest'
     phase('Offline');el('status').textContent='Waiting for the simulator. Release controls.'
@@ -268,10 +276,10 @@ async function init(){
  }
  const history=[],trail=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x139583}))
  scene.add(trail)
- let angle=-.63,pitch=.29,zoom=1,dirty=true,prev='',drag=null
+ let angle=.61,pitch=.26,zoom=1,dirty=true,prev='',drag=null
  function draw(s){
    if(!s)return
-   const key=[s.x,s.y,s.yaw,...Object.values(s.joints)].map(v=>v.toFixed(3)).join(' ')
+   const key=[s.x,s.y,s.yaw,...Object.values(s.joints)].map(v=>Math.round(v*1000)).join(' ')
    if(!dirty&&key===prev)return
    dirty=false;prev=key
    for(const [k,[part,axis]] of Object.entries(motors))part.quaternion.setFromAxisAngle(axis,s.joints[k])
@@ -306,7 +314,7 @@ async function init(){
    drag=[e.clientX,e.clientY];redraw()
  }
  canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(2.6,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)));redraw()}
- el('view').onclick=()=>{angle=(last?.yaw||0)-.63;pitch=.29;zoom=1;redraw()}
+ el('view').onclick=()=>{angle=(last?.yaw||0)+.61;pitch=.26;zoom=1;redraw()}
  el('feedback').hidden=true
  display=draw;redraw()
 }

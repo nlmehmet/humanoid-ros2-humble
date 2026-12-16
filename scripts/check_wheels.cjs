@@ -1,0 +1,126 @@
+// Browser-to-physics qualification. Use a fresh server, with no other tab open.
+const {chromium} = require('playwright')
+const assert = require('node:assert/strict')
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+const norm = (a,b) => Math.hypot(a.x-b.x,a.y-b.y)
+const delta = (a,b) => Math.atan2(Math.sin(a.yaw-b.yaw),Math.cos(a.yaw-b.yaw))
+const report = {stops:[]}
+const errors = []
+
+async function exercise(p){
+  const key=p.keyboard
+  await p.addInitScript(()=>{
+    window.samplePad=null
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.samplePad]})
+  })
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(process.env.PANEL_URL || 'http://127.0.0.1:8766/')
+  const state=()=>p.evaluate(()=>last)
+  async function until(test,why){
+    const end=Date.now()+11000
+    let s
+    do{
+      s=await state()
+      if(s&&test(s))return s
+      await pause(25)
+    }while(Date.now()<end)
+    throw Error(why+' '+JSON.stringify(s))
+  }
+  async function advance(seconds){
+    const t=(await state()).t
+    return until(s=>s.t>=t+seconds,'Clock stalled')
+  }
+  async function stop(label){
+    const a=await until(s=>s.velocity.every(v=>!v),'zero '+label)
+    const still=await until(s=>s.rates.every(r=>Math.abs(r)<.02),'braking '+label)
+    assert(still.t-a.t<=1.5)
+    const b=await advance(.4)
+    const drift=norm(b,still),yaw=Math.abs(delta(b,still))
+    assert(drift<.01 && yaw<.02)
+    report.stops.push({label,braking_s:still.t-a.t,drift_m:drift,drift_rad:yaw})
+    return b
+  }
+  const initial=await until(s=>s.armed,'arm')
+  await p.waitForSelector('#scene canvas',{timeout:9000})
+  await p.click('#arms [value=greet]')
+  await p.click('#head [value=left]')
+  const pose=await until(s=>Math.abs(s.joints.right_forearm_joint+1.83)<.02 &&
+    Math.abs(s.joints.neck_yaw_joint-.75)<.02,'gesture')
+  report.neck_rad=pose.joints.neck_yaw_joint
+  report.elbow_rad=pose.joints.right_forearm_joint
+  await key.down('w')
+  const fwd=await until(s=>s.x-initial.x>=.31,'forward')
+  assert(fwd.rates.every(r=>r>3.5))
+  if(process.env.SNAPSHOT)await p.screenshot({path:process.env.SNAPSHOT})
+  await key.down('s');await key.up('w')
+  let peak=fwd.x
+  const rev=await until(s=>{
+    peak=Math.max(peak,s.x)
+    return peak-s.x>=.26 && s.rates.every(r=>r< -3.5)
+  },'reverse')
+  report.forward_m=peak-initial.x
+  report.reverse_m=peak-rev.x
+  await key.up('s')
+  let base=await stop('release')
+  for(const [k,sign] of [['q',1],['d',-1]]){
+    await key.down(k)
+    const mid=await until(s=>sign*delta(s,base)>.55,'pivot '+k)
+    assert(mid.rates[0]*sign<0 && mid.rates[1]*sign>0)
+    await key.up(k)
+    const end=await stop(k)
+    report[k+'_turn_rad']=delta(end,base)
+    report[k+'_shift_m']=norm(end,base)
+    assert(norm(end,base)<.05)
+    base=end
+  }
+  await key.down('w');await key.down('a')
+  const arc=await until(s=>delta(s,base)>.4 && norm(s,base)>.12,'combined')
+  assert(arc.rates[1]>arc.rates[0] && arc.rates[0]>0)
+  report.arc_m=norm(arc,base)
+  await key.down('Space')
+  await until(s=>!s.armed,'space disarm')
+  await stop('space')
+  await key.up('w');await key.up('a');await key.up('Space')
+  await until(s=>s.armed,'rearm')
+  await key.down('w')
+  await until(s=>s.rates[0]>3,'motion before focus loss')
+  await p.evaluate(()=>window.dispatchEvent(new Event('blur')))
+  await stop('blur');await key.up('w')
+  const rect=await p.locator('#W').boundingBox()
+  await p.mouse.move(rect.x+12,rect.y+12);await p.mouse.down()
+  await until(s=>s.rates[1]>3,'pointer')
+  await p.mouse.move(1,1);await p.mouse.up()
+  await stop('pointer release')
+  const pad=(on)=>p.evaluate(on=>{
+    window.samplePad={connected:true,mapping:'standard',index:0,
+      axes:[0,-.86,-.55],buttons:[{},{},{},{},{pressed:on}]}
+  },on)
+  await pad(false);await advance(.25)
+  await pad(true)
+  await until(s=>s.source==='gamepad' && s.rates[1]>4,'gamepad')
+  await pad(false)
+  await stop('LB release')
+  await key.down('w')
+  await until(s=>s.rates[0]>3.5,'before network outage')
+  const cutoff=await state()
+  await p.route('**/drive',r=>r.abort())
+  await pause(1100)
+  await p.unroute('**/drive')
+  const after=await until(s=>s.t>cutoff.t && !s.velocity[0],'lost command')
+  report.outage_travel_m=norm(after,cutoff)
+  await stop('network loss')
+  await key.up('w')
+  report.peak_tilt_rad=(await state()).peak
+  assert(report.peak_tilt_rad<.1)
+  assert.deepEqual(errors,[])
+  await p.click('#finish')
+  await until(s=>s.finished||s.ending,'end session')
+  console.log(JSON.stringify(report,null,2))
+}
+
+;(async()=>{
+ const b=await chromium.launch({channel:process.env.BROWSER_CHANNEL||undefined,
+     headless:true,args:['--enable-unsafe-swiftshader']})
+ try{await exercise(await b.newPage({viewport:{width:1220,height:780}}))}
+ finally{await b.close()}
+})().catch(e=>{console.error(e,report);process.exitCode=1})
