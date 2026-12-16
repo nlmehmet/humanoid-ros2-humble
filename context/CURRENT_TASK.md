@@ -1,3 +1,7 @@
+# Wheeled arm update
+
+At `c5286e6` the startup and reset poses use neutral shoulders and both elbows at −π/2 rad. Another local simulator occupied port 8766 on the first launch. At `6984f3d` a second panel could bind to 8767 during the occupied-port check. The Windows launcher in headless mode, nine wheel tests, eight teleop tests and the full Chrome drive sequence passed locally with [measured angles](../evidence/wheels/elbows.json). No changes to the walking install.
+
 # Wheeled humanoid checkpoint
 
 Branch `feature/wheeled-humanoid` in a separate clone of `ba195b6`. [Protocol](../docs/wheels-protocol.md) committed at `8ecf546`. Model and launch at `a6d0539`, first live drive at `62f1a53`, Windows GUI check at `ab0290f`. A corrected browser harness and brighter floor are covered in the [guide](../docs/wheels.md). At `acbf4a8` both GUI and fresh headless archive builds passed live drive and stop checks on local Ubuntu 22.04 WSL. All 29 deterministic checks passed, together with the analytical leg checks and both archived replays. See [evidence](../evidence/wheels/). Hardware and cloud CI remain unverified. Next verify a real gamepad and compare wheel odometry to world pose on a curved route.

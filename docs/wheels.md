@@ -4,8 +4,8 @@ The original humanoid now has a second locomotion option. It keeps the 1.15 m st
 
 ## On this Windows computer
 
-1. Double-click **Start-Wheels.cmd**. Leave the console open while driving. Gazebo and the browser panel start in the same session. If the browser does not appear, wait for the launcher to print **Open** and visit [the local panel](http://127.0.0.1:8766/).
-2. Click the control page and release any held inputs. Hold **W** briefly, release, then hold **A**. Compare the two wheel speeds during each move. Click **Greet** to raise the robot's right arm.
+1. Double-click **Start-Wheels.cmd**. Leave the console open while driving. Gazebo and the browser panel start in the same session. If the browser does not appear, wait for the launcher to print **Open** and use the address on that line. The panel uses port 8766 or falls back to 8767 when 8766 is busy.
+2. Click the control page and release any held inputs. Hold **W** briefly, release, then hold **A**. Compare the two wheel speeds during each move. Both elbows start at 90° with the forearms pointing forward. Click **Greet** to raise the right arm, **Rest** to lower both arms or **90°** to restore the starting pose.
 3. Use **End simulation** to stop the robot and close the run. Each launch starts a fresh simulation. Only one control tab can drive. The session ends automatically after 30 minutes.
 
 | Action | Keyboard or panel | Standard gamepad |
@@ -14,7 +14,7 @@ The original humanoid now has a second locomotion option. It keeps the 1.15 m st
 | Turn in place | A / D, Q / E or ← / → | Right stick left or right |
 | Steer through a curve | Hold drive and turn together, or use a Curve button | Use both sticks together |
 | Brake | Release the drive controls | Release LB / L1 |
-| Brake and reset upper body | Space or Stop | Use the panel |
+| Brake, center the head and return the elbows to 90° | Space or Stop | Use the panel |
 | Move head and arms | Select a Head or Arms pose | Use the panel |
 
 Hold **LB / L1** to enable gamepad input. Keyboard commands take precedence. Release all inputs after changing focus or reconnecting. The robot turns to change direction and cannot move directly sideways. Greet holds a raised arm. Reach is a pose with no grasping or object detection.
@@ -47,7 +47,13 @@ To show Gazebo instead, end the current run and use `bash scripts/run_wheels gui
 - The [browser panel](../scripts/wheels.html) renders the same URDF with a bundled copy of [Three.js](../scripts/vendor/three-LICENSE.txt). The [driver](../scripts/wheels.py) reads joint feedback and world pose. It never sets the simulated robot's pose directly.
 - [Steering lesson](lessons/18-wheels.md) · [Validation protocol](wheels-protocol.md) · [GUI measurements](../evidence/wheels/gui.json) · [Clean build measurements](../evidence/wheels/headless.json)
 
-## Local validation
+## Elbow update
+
+The arm command uses −π/2 rad at each forearm joint and zero shoulder rotation. The sign follows the model's +Y elbow axes. At revision `6984f3d`, the headless Gazebo and Chrome test measured both bends within 0.01° of 90° at startup, during forward drive and after a Space reset from Rest. The updated browser test also checks reselecting 90° after Greet. All nine wheel checks and eight teleoperation checks passed. See [measurements](../evidence/wheels/elbows.json).
+
+If the printed address uses port 8767, set `PANEL_URL` to that address before running the browser test.
+
+## Earlier local validation
 
 The tested simulation revision was `acbf4a8` on Ubuntu 22.04.5 under WSL, with Gazebo Sim 6.18.0, gz_ros2_control 0.7.21 and diff_drive_controller 2.54.1. The Windows launcher started the native GUI. The automated test opened Chrome directly with automatic tab opening suppressed. A separate build from a clean source archive ran the same browser test against a headless server. Both sessions exited with code 0.
 

@@ -1,0 +1,16 @@
+{
+  "starting_elbows_deg": [
+    89.99999999978841,
+    89.99999999978841
+  ],
+  "driving_elbows_deg": [
+    89.9999999997884,
+    89.99999999978881
+  ],
+  "reset_elbows_deg": [
+    89.99796988464425,
+    89.99796988464425
+  ],
+  "commit": "6984f3d",
+  "test": "Local headless Gazebo Fortress, Chrome, joint feedback in degrees. Left elbow first."
+}
